@@ -1,0 +1,31 @@
+{
+  "expo": {
+    "name": "Mindtrace",
+    "slug": "mindtrace",
+    "scheme": "mindtrace",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.mindtrace.app"
+    },
+    "android": {
+      "package": "com.mindtrace.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#9D84E8",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-secure-store",
+      "expo-font"
+    ]
+  }
+}

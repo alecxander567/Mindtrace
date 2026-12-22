@@ -1,0 +1,21 @@
+import type { NavigatorScreenParams } from "@react-navigation/native";
+
+export type AuthStackParamList = {
+  Onboarding: undefined;
+  Login: undefined;
+  Register: undefined;
+};
+
+export type PeopleStackParamList = {
+  PeopleList: undefined;
+  PersonDetail: { personId: string };
+  PersonForm: { personId?: string };
+  InteractionForm: { personId: string; interactionId?: string };
+  InteractionDetail: { interactionId: string };
+  Questions: { interactionId: string };
+};
+
+export type MainTabParamList = {
+  People: NavigatorScreenParams<PeopleStackParamList> | undefined;
+  Settings: undefined;
+};

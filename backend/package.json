@@ -1,0 +1,52 @@
+{
+  "name": "@mindtrace/backend",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/server.js",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:generate:mysql": "prisma generate --schema prisma/mysql/schema.prisma",
+    "db:generate:postgres": "prisma generate --schema prisma/postgres/schema.prisma",
+    "db:migrate:mysql": "prisma migrate dev --schema prisma/mysql/schema.prisma",
+    "db:migrate:postgres": "prisma migrate deploy --schema prisma/postgres/schema.prisma",
+    "db:studio:mysql": "prisma studio --schema prisma/mysql/schema.prisma"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "@types/supertest": "^7.2.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "prisma": "^6.19.3",
+    "supertest": "^7.3.2",
+    "tsx": "^4.23.16",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@node-rs/argon2": "^2.2.2",
+    "@prisma/client": "^6.19.3",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "jose": "^6.3.1",
+    "pino": "^10.4.0",
+    "pino-http": "^11.0.0",
+    "zod": "^4.6.7"
+  }
+}

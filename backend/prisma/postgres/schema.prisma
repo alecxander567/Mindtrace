@@ -1,0 +1,109 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Keep this file model-equivalent to the MySQL schema; only
+// provider-specific native types differ.
+
+model User {
+  id           String    @id @default(uuid()) @db.Uuid
+  email        String    @unique @db.VarChar(320)
+  passwordHash String    @map("password_hash") @db.VarChar(255)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  deletedAt    DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  refreshTokens  RefreshToken[]
+  personProfiles PersonProfile[]
+  interactions   Interaction[]
+
+  @@map("users")
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  familyId  String    @map("family_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash") @db.Char(64)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+  @@map("refresh_tokens")
+}
+
+model PersonProfile {
+  id               String   @id @default(uuid()) @db.Uuid
+  userId           String   @map("user_id") @db.Uuid
+  displayName      String   @map("display_name") @db.VarChar(120)
+  relationshipType String?  @map("relationship_type") @db.VarChar(40)
+  privateNotes     String?  @map("private_notes") @db.Text
+  monitoringStatus String   @default("active") @map("monitoring_status") @db.VarChar(20)
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  interactions Interaction[]
+
+  @@index([userId, monitoringStatus])
+  @@map("person_profiles")
+}
+
+model Interaction {
+  id                 String   @id @default(uuid()) @db.Uuid
+  userId             String   @map("user_id") @db.Uuid
+  personProfileId    String   @map("person_profile_id") @db.Uuid
+  occurredAt         DateTime @map("occurred_at") @db.Timestamptz(3)
+  interactionChannel String   @map("interaction_channel") @db.VarChar(20)
+  context            String?  @db.Text
+  initialObservation String   @map("initial_observation") @db.Text
+  detailedNarrative  String?  @map("detailed_narrative") @db.Text
+  userReflection     String?  @map("user_reflection") @db.Text
+  userInterpretation String?  @map("user_interpretation") @db.Text
+  status             String   @default("draft") @db.VarChar(20)
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user          User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  personProfile PersonProfile     @relation(fields: [personProfileId], references: [id], onDelete: Cascade)
+  questions     FollowUpQuestion[]
+
+  @@index([userId, personProfileId, occurredAt])
+  @@map("interactions")
+}
+
+model FollowUpQuestion {
+  id            String   @id @default(uuid()) @db.Uuid
+  interactionId String   @map("interaction_id") @db.Uuid
+  questionText  String   @map("question_text") @db.Text
+  questionType  String   @map("question_type") @db.VarChar(20)
+  optionsJson   Json?    @map("options_json") @db.JsonB
+  displayOrder  Int      @map("display_order")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  interaction Interaction    @relation(fields: [interactionId], references: [id], onDelete: Cascade)
+  answer      QuestionAnswer?
+
+  @@index([interactionId, displayOrder])
+  @@map("follow_up_questions")
+}
+
+model QuestionAnswer {
+  id         String   @id @default(uuid()) @db.Uuid
+  questionId String   @unique @map("question_id") @db.Uuid
+  answerText String   @map("answer_text") @db.Text
+  answeredAt DateTime @default(now()) @map("answered_at") @db.Timestamptz(3)
+
+  question FollowUpQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@map("question_answers")
+}

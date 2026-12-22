@@ -1,0 +1,50 @@
+# Technical Decisions
+
+Confirmed through Phase 2 unless marked open.
+
+## Confirmed
+
+| #  | Decision                                                       | Rationale                                                                                   |
+| -- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| 1  | Single monorepo: `backend/`, `mobile/`, `docs/`                 | One history and shared documentation; mobile and backend remain separate packages.          |
+| 2  | npm as the package manager                                     | Matches the README and Node LTS. No workspace tooling, to avoid Expo hoisting issues.        |
+| 3  | ESLint for linting; no Prettier                                 | User preference. Formatting follows `.editorconfig` and review.                             |
+| 4  | Vitest for backend tests, jest-expo for mobile                   | Fast TypeScript-native backend tests; Expo's preset for mobile (added in Phase 9).           |
+| 5  | JWT access token plus rotating refresh token                    | Stateless access, revocable refresh sessions.                                                |
+| 6  | AI adapter-first; vendor decided later                          | Keeps the provider replaceable and lets tests use a mock provider.                           |
+| 7  | Local MySQL `mindtrace_dev`; Neon PostgreSQL in production       | Per the architecture.                                                                       |
+| 8  | Separate Prisma schema and migration history per provider       | Prevents applying incompatible migration SQL across engines.                                 |
+| 9  | Cursor pagination for list endpoints                            | Stable results while records are inserted.                                                   |
+| 10 | UUID identifiers (`@default(uuid())`)                           | Prisma generates them client-side, so they are portable across providers.                   |
+| 11 | Backend is ESM (`"type": "module"`, TS `NodeNext`)              | Modern module semantics; Vitest and tsx handle it natively. Verified in Phase 1.            |
+| 12 | Brand color scheme: Lavender Lilt (`#E5BBFD` anchor)            | Documented in `docs/DESIGN_SYSTEM.md`; implemented in `mobile/src/theme`.                    |
+| 13 | Prisma pinned to the 6.19.x line                                | Prisma 7+ requires driver adapters and dual-provider runtime branching. Revisit later.       |
+| 14 | Runtime validation with Zod                                     | Backend request schemas and mobile API response parsing.                                     |
+| 15 | Password hashing with Argon2id (`@node-rs/argon2`)              | Prebuilt native bindings, no compiler toolchain needed.                                      |
+| 16 | Refresh tokens are opaque, stored as HMAC-SHA256 digests         | A database leak does not expose usable sessions; `JWT_REFRESH_SECRET` is the pepper.         |
+| 17 | Refresh rotation with family reuse detection                    | Reusing a rotated token revokes the whole session family.                                    |
+| 18 | Access TTL 15m, refresh TTL 30d                                  | Defaults in `.env.example`; configurable per environment.                                    |
+| 19 | JSON body limit 1 MB                                            | Revisit when interaction narratives are implemented (Phase 4).                              |
+| 20 | Backend integration tests use MySQL `mindtrace_test`            | Vitest global setup applies migrations; tests refuse non-`*_test` databases.                 |
+| 21 | Mobile stack: Expo SDK 58, React Navigation 7, expo-secure-store | Scaffolded with the Expo TypeScript template; tokens live in secure storage, not AsyncStorage. |
+| 22 | AI provider: Google Gemini API (`generativelanguage.googleapis.com`); OpenRouter adapter kept | User switched to Google AI Studio. Keys live only in the backend environment; the adapter stays replaceable. |
+| 23 | Question prompt version `questions-v1`                         | Prompts are versioned; the AI output is validated before persistence.                      |
+| 24 | AI endpoints are rate limited separately                       | Expensive model calls get a stricter limit than authentication.                           |
+
+## Open
+
+| Item                                  | Decide by | Notes                                                               |
+| ------------------------------------- | --------- | ------------------------------------------------------------------- |
+| Enum strategy in Prisma               | Phase 3   | Provider enums vs `String` plus typed constants.                    |
+| AI model ID                           | Phase 5   | Vendor is Google; currently `gemini-3.5-flash-lite`. Stay within free-tier quotas. |
+| Email verification and password reset | Phase 2-3 | Not yet in the MVP scope table.                                      |
+| Interaction deletion: hard vs soft    | Phase 4   | Proposal: hard delete after confirmation.                            |
+| Report stale policy                   | Phase 6   | Proposal: `isCurrent = false` plus a stale reason.                   |
+| Dark mode                             | Later     | Re-check contrast if added.                                         |
+| PostgreSQL integration testing        | Phase 9/10| No local PostgreSQL server yet; migration SQL is generated but unverified against a live server. |
+
+## Known dependency advisories
+
+- **Backend:** `npm audit` reports high-severity issues in Prisma CLI transitive dependencies (`deepmerge-ts`, `effect`). The only offered fix is a breaking Prisma major-version change.
+- **Mobile:** `npm audit` reports issues in Expo CLI/build tooling (`minimatch`, `plist`). The only offered fix downgrades Expo 58 to Expo 52, which we reject.
+- Both sets are development/build tooling rather than application code. Re-check every phase and revisit when upstream releases patched versions.

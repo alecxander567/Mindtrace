@@ -1,0 +1,12 @@
+import { defineConfig } from "vitest/config";
+
+export default defineConfig({
+  test: {
+    environment: "node",
+    include: ["tests/**/*.test.ts"],
+    setupFiles: ["tests/setup-env.ts"],
+    globalSetup: ["tests/global-setup.ts"],
+    // The integration tests share one MySQL test database.
+    fileParallelism: false,
+  },
+});

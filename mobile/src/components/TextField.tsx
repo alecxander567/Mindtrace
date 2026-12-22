@@ -1,0 +1,111 @@
+import { Ionicons } from "@expo/vector-icons";
+import { useState } from "react";
+import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import type { TextInputProps } from "react-native";
+import { colors, fontFamily, radius, spacing, typography } from "../theme";
+
+interface TextFieldProps extends TextInputProps {
+  label?: string;
+  error?: string;
+}
+
+export function TextField({
+  label,
+  error,
+  style,
+  secureTextEntry = false,
+  ...rest
+}: TextFieldProps) {
+  const [focused, setFocused] = useState(false);
+  const [passwordVisible, setPasswordVisible] = useState(false);
+
+  return (
+    <View style={styles.container}>
+      {label ? <Text style={styles.label}>{label}</Text> : null}
+      <View
+        style={[
+          styles.inputRow,
+          focused && styles.focused,
+          error ? styles.inputError : null,
+        ]}
+      >
+        <TextInput
+          placeholderTextColor={colors.neutral.textSecondary}
+          {...rest}
+          secureTextEntry={secureTextEntry && !passwordVisible}
+          onFocus={(event) => {
+            setFocused(true);
+            rest.onFocus?.(event);
+          }}
+          onBlur={(event) => {
+            setFocused(false);
+            rest.onBlur?.(event);
+          }}
+          style={[styles.input, style]}
+        />
+        {secureTextEntry ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={passwordVisible ? "Hide password" : "Show password"}
+            accessibilityState={{ selected: passwordVisible }}
+            onPress={() => {
+              setPasswordVisible((visible) => !visible);
+            }}
+            hitSlop={8}
+            style={styles.iconButton}
+          >
+            <Ionicons
+              name={passwordVisible ? "eye-off-outline" : "eye-outline"}
+              size={22}
+              color={colors.neutral.textSecondary}
+            />
+          </Pressable>
+        ) : null}
+      </View>
+      {error ? <Text style={styles.error}>{error}</Text> : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    marginBottom: spacing.lg,
+  },
+  label: {
+    ...typography.label,
+    color: colors.neutral.textSecondary,
+    marginBottom: spacing.xs,
+  },
+  inputRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: colors.neutral.surface,
+    borderWidth: 1,
+    borderColor: colors.neutral.border,
+    borderRadius: radius.md,
+    paddingHorizontal: spacing.md,
+  },
+  input: {
+    flex: 1,
+    paddingVertical: spacing.md,
+    minHeight: 48,
+    color: colors.neutral.textPrimary,
+    fontFamily: fontFamily.regular,
+    fontSize: 16,
+  },
+  focused: {
+    borderColor: colors.brand[600],
+  },
+  inputError: {
+    borderColor: colors.semantic.danger,
+  },
+  iconButton: {
+    paddingLeft: spacing.sm,
+    paddingVertical: spacing.sm,
+  },
+  error: {
+    ...typography.caption,
+    color: colors.semantic.danger,
+    marginTop: spacing.xs,
+  },
+});
