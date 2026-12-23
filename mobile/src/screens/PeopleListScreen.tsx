@@ -99,12 +99,24 @@ export function PeopleListScreen({ navigation }: Props) {
             <Pressable
               accessibilityRole="button"
               onPress={() => navigation.navigate("PersonDetail", { personId: item.id })}
-              style={styles.card}
+              style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
             >
-              <Text style={styles.cardTitle}>{item.displayName}</Text>
-              <Text style={styles.cardMeta}>
-                {[item.relationshipType, item.monitoringStatus].filter(Boolean).join(" · ")}
-              </Text>
+              <View style={styles.avatar}>
+                <Ionicons name="person-outline" size={20} color={colors.brand[700]} />
+              </View>
+              <View style={styles.cardContent}>
+                <Text style={styles.cardTitle}>{item.displayName}</Text>
+                <Text style={styles.cardMeta}>
+                  {[item.relationshipType, item.monitoringStatus]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </Text>
+              </View>
+              <Ionicons
+                name="chevron-forward"
+                size={20}
+                color={colors.neutral.textMuted}
+              />
             </Pressable>
           )}
         />
@@ -141,11 +153,28 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.xl,
   },
   card: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
     backgroundColor: colors.neutral.surface,
     borderWidth: 1,
     borderColor: colors.neutral.border,
     borderRadius: radius.lg,
     padding: spacing.lg,
+  },
+  cardPressed: {
+    opacity: 0.85,
+  },
+  avatar: {
+    width: 40,
+    height: 40,
+    borderRadius: radius.pill,
+    backgroundColor: colors.brand[100],
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  cardContent: {
+    flex: 1,
   },
   cardTitle: {
     ...typography.heading,

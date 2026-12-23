@@ -21,6 +21,7 @@ model User {
   refreshTokens  RefreshToken[]
   personProfiles PersonProfile[]
   interactions   Interaction[]
+  behaviorPatterns BehaviorPattern[]
 
   @@map("users")
 }
@@ -53,6 +54,7 @@ model PersonProfile {
 
   user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   interactions Interaction[]
+  behaviorPatterns BehaviorPattern[]
 
   @@index([userId, monitoringStatus])
   @@map("person_profiles")
@@ -76,6 +78,8 @@ model Interaction {
   user          User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   personProfile PersonProfile     @relation(fields: [personProfileId], references: [id], onDelete: Cascade)
   questions     FollowUpQuestion[]
+  observations  BehaviorObservation[]
+  reports       AnalysisReport[]
 
   @@index([userId, personProfileId, occurredAt])
   @@map("interactions")
@@ -106,4 +110,76 @@ model QuestionAnswer {
   question FollowUpQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
 
   @@map("question_answers")
+}
+
+model AnalysisReport {
+  id            String   @id @default(uuid()) @db.Uuid
+  interactionId String   @map("interaction_id") @db.Uuid
+  reportVersion Int      @map("report_version")
+  modelProvider String   @map("model_provider") @db.VarChar(60)
+  modelName     String   @map("model_name") @db.VarChar(120)
+  promptVersion String   @map("prompt_version") @db.VarChar(40)
+  reportJson    Json     @map("report_json") @db.JsonB
+  generatedAt   DateTime @default(now()) @map("generated_at") @db.Timestamptz(3)
+  isCurrent     Boolean  @default(true) @map("is_current")
+
+  interaction Interaction @relation(fields: [interactionId], references: [id], onDelete: Cascade)
+
+  @@unique([interactionId, reportVersion])
+  @@index([interactionId, isCurrent])
+  @@map("analysis_reports")
+}
+
+model BehaviorObservation {
+  id            String   @id @default(uuid()) @db.Uuid
+  interactionId String   @map("interaction_id") @db.Uuid
+  category      String   @db.VarChar(40)
+  description   String   @db.Text
+  polarity      String   @db.VarChar(20)
+  sourceType    String   @map("source_type") @db.VarChar(20)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  interaction Interaction       @relation(fields: [interactionId], references: [id], onDelete: Cascade)
+  occurrences PatternOccurrence[]
+
+  @@index([interactionId, category])
+  @@index([category])
+  @@map("behavior_observations")
+}
+
+model BehaviorPattern {
+  id                       String   @id @default(uuid()) @db.Uuid
+  userId                   String   @map("user_id") @db.Uuid
+  personProfileId          String   @map("person_profile_id") @db.Uuid
+  category                 String   @db.VarChar(40)
+  summary                  String   @db.Text
+  frequencyLabel           String   @map("frequency_label") @db.VarChar(40)
+  occurrenceCount          Int      @map("occurrence_count")
+  relevantInteractionCount Int      @map("relevant_interaction_count")
+  firstObservedAt          DateTime @map("first_observed_at") @db.Timestamptz(3)
+  lastObservedAt           DateTime @map("last_observed_at") @db.Timestamptz(3)
+  updatedAt                DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user          User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  personProfile PersonProfile      @relation(fields: [personProfileId], references: [id], onDelete: Cascade)
+  occurrences   PatternOccurrence[]
+
+  @@unique([personProfileId, category])
+  @@index([userId, personProfileId])
+  @@map("behavior_patterns")
+}
+
+model PatternOccurrence {
+  id                    String   @id @default(uuid()) @db.Uuid
+  behaviorPatternId     String   @map("behavior_pattern_id") @db.Uuid
+  behaviorObservationId String   @map("behavior_observation_id") @db.Uuid
+  createdAt             DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  behaviorPattern     BehaviorPattern     @relation(fields: [behaviorPatternId], references: [id], onDelete: Cascade)
+  behaviorObservation BehaviorObservation @relation(fields: [behaviorObservationId], references: [id], onDelete: Cascade)
+
+  @@unique([behaviorPatternId, behaviorObservationId])
+  @@index([behaviorObservationId])
+  @@map("pattern_occurrences")
 }

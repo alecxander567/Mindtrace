@@ -46,6 +46,44 @@ export const followUpQuestionSchema = z.object({
   answer: questionAnswerSchema.nullable(),
 });
 
+export const behaviorCategorySchema = z.enum([
+  "support",
+  "criticism",
+  "dismissiveness",
+  "respect",
+  "boundary_pressure",
+  "honesty",
+  "avoidance",
+  "responsiveness",
+  "other",
+]);
+
+export const behaviorPolaritySchema = z.enum(["positive", "neutral", "concerning"]);
+
+export const observationSourceSchema = z.enum([
+  "user_entered",
+  "ai_extracted",
+  "user_confirmed",
+]);
+
+export const observationInteractionSchema = z.object({
+  id: z.string(),
+  occurredAt: z.string(),
+  interactionChannel: z.enum(["in_person", "chat", "call", "group", "other"]),
+});
+
+export const behaviorObservationSchema = z.object({
+  id: z.string(),
+  interactionId: z.string(),
+  category: behaviorCategorySchema,
+  description: z.string(),
+  polarity: behaviorPolaritySchema,
+  sourceType: observationSourceSchema,
+  createdAt: z.string(),
+  updatedAt: z.string(),
+  interaction: observationInteractionSchema.optional(),
+});
+
 export const interactionSchema = z.object({
   id: z.string(),
   personProfileId: z.string(),
@@ -60,6 +98,92 @@ export const interactionSchema = z.object({
   createdAt: z.string(),
   updatedAt: z.string(),
   questions: z.array(followUpQuestionSchema).optional(),
+  observations: z.array(behaviorObservationSchema).optional(),
+});
+
+export const analysisReportContentSchema = z.object({
+  summary: z.string(),
+  observations: z.array(
+    z.object({
+      description: z.string(),
+      category: behaviorCategorySchema,
+      polarity: behaviorPolaritySchema,
+    }),
+  ),
+  possible_interpretations: z.array(
+    z.object({
+      explanation: z.string(),
+      supporting_details: z.array(z.string()),
+      limitations: z.array(z.string()),
+    }),
+  ),
+  alternative_explanations: z.array(z.string()),
+  missing_context: z.array(z.string()),
+  possible_readings: z
+    .array(
+      z.object({
+        reading: z.string(),
+        kind: z.enum(["emotion", "intent", "motive"]),
+        evidence_strength: z.enum(["weak", "moderate", "strong"]),
+        evidence_for: z.array(z.string()).optional(),
+        evidence_against: z.array(z.string()).optional(),
+      }),
+    )
+    .optional(),
+  suggested_next_steps: z.array(z.string()),
+  limitations: z.array(z.string()),
+});
+
+export const analysisReportSchema = z.object({
+  id: z.string(),
+  interactionId: z.string(),
+  reportVersion: z.number(),
+  modelProvider: z.string(),
+  modelName: z.string(),
+  promptVersion: z.string(),
+  generatedAt: z.string(),
+  isCurrent: z.boolean(),
+  isStale: z.boolean(),
+  content: analysisReportContentSchema,
+  facts: z
+    .object({
+      channel: z.enum(["in_person", "chat", "call", "group", "other"]),
+      occurredAt: z.string(),
+      questionCount: z.number(),
+      answeredQuestionCount: z.number(),
+      observationCount: z.number(),
+      reviewedObservationCount: z.number(),
+      narrativeIncluded: z.boolean(),
+    })
+    .optional(),
+});
+
+export const analyzeInteractionResultSchema = z.object({
+  report: analysisReportSchema,
+  needsMoreContext: z.boolean(),
+});
+
+export const behaviorPatternSchema = z.object({
+  id: z.string(),
+  category: behaviorCategorySchema,
+  summary: z.string(),
+  frequencyLabel: z.enum([
+    "isolated",
+    "occasional",
+    "frequent",
+    "recurring_across_contexts",
+  ]),
+  occurrenceCount: z.number(),
+  relevantInteractionCount: z.number(),
+  firstObservedAt: z.string(),
+  lastObservedAt: z.string(),
+  updatedAt: z.string(),
+  occurrences: z.array(
+    z.object({
+      id: z.string(),
+      behaviorObservation: behaviorObservationSchema,
+    }),
+  ),
 });
 
 export const interactionPageMetaSchema = z.object({

@@ -1,6 +1,6 @@
 # Technical Decisions
 
-Confirmed through Phase 2 unless marked open.
+Confirmed through Phase 7 unless marked open.
 
 ## Confirmed
 
@@ -30,16 +30,23 @@ Confirmed through Phase 2 unless marked open.
 | 22 | AI provider: Google Gemini API (`generativelanguage.googleapis.com`); OpenRouter adapter kept | User switched to Google AI Studio. Keys live only in the backend environment; the adapter stays replaceable. |
 | 23 | Question prompt version `questions-v1`                         | Prompts are versioned; the AI output is validated before persistence.                      |
 | 24 | AI endpoints are rate limited separately                       | Expensive model calls get a stricter limit than authentication.                           |
+| 25 | Analysis prompt is versioned (`analysis-v4` now)                | Report rows store the prompt version, provider, and model so old reports stay explainable.  |
+| 26 | Reports are versioned and never overwritten                    | A reanalysis inserts version N+1 in one transaction and retires the previous current row.   |
+| 27 | Staleness is computed, not stored                               | `isStale` compares the latest interaction/answer change with `generatedAt`, so the current report stays retrievable while flagged as potentially outdated. |
+| 28 | Observation source states: `user_entered`, `ai_extracted`, `user_confirmed` | AI extractions stay visibly unreviewed until the user confirms or corrects them; reanalysis only replaces `ai_extracted` rows. |
+| 29 | Pattern counts are deterministic application calculations       | Frequency labels: isolated (1), occasional (2-3), frequent (>=4), recurring across contexts (>=3 in 2+ channels). Thresholds are documented and shown next to raw counts. |
+| 30 | Analysis reports are about the other person's behavior toward the user | The summary and observations must not evaluate the user; the user's feelings are context only. Practical advice is allowed. Framing added in `analysis-v2`, readings in `analysis-v3`, grounding in `analysis-v4`. |
+| 31 | `possible_readings` graph encodes evidence strength, not probability | Bars show weak/moderate/strong evidence for hypotheses about possible emotion, intent, or motive. Each reading must cite specific evidence for (and optionally against). The UI states they are not a measurement of the person's mind. Recorded observations are passed into the prompt as evidence. |
+| 32 | Report facts are computed by the backend, not the model          | Counts of questions answered, observations, reviewed observations, and narrative presence are derived from records and returned beside the report so fact and inference are visibly separate. |
+| 33 | Every action runs behind a blocking loading modal, then an alert | `runWithFeedback` in the alert provider guarantees a spinner before a success/error outcome; buttons no longer carry their own loading state. |
+| 34 | Behavior evaluation is AI-first                                | The interaction detail no longer asks the user to pre-evaluate observations before analysis, and the mobile observation-review screen was removed so users do not pick categories or polarity. The AI extracts and classifies behavior during analysis; results appear in the report graph and person-card summary. |
 
 ## Open
 
 | Item                                  | Decide by | Notes                                                               |
 | ------------------------------------- | --------- | ------------------------------------------------------------------- |
-| Enum strategy in Prisma               | Phase 3   | Provider enums vs `String` plus typed constants.                    |
 | AI model ID                           | Phase 5   | Vendor is Google; currently `gemini-3.5-flash-lite`. Stay within free-tier quotas. |
 | Email verification and password reset | Phase 2-3 | Not yet in the MVP scope table.                                      |
-| Interaction deletion: hard vs soft    | Phase 4   | Proposal: hard delete after confirmation.                            |
-| Report stale policy                   | Phase 6   | Proposal: `isCurrent = false` plus a stale reason.                   |
 | Dark mode                             | Later     | Re-check contrast if added.                                         |
 | PostgreSQL integration testing        | Phase 9/10| No local PostgreSQL server yet; migration SQL is generated but unverified against a live server. |
 

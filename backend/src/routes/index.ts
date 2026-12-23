@@ -1,6 +1,13 @@
 import { Router } from "express";
+import { analysisRouter } from "./analysis.routes.js";
 import { authRouter } from "./auth.routes.js";
 import { interactionRouter, personInteractionRouter } from "./interaction.routes.js";
+import {
+  interactionObservationRouter,
+  observationRouter,
+  personObservationRouter,
+} from "./observation.routes.js";
+import { personPatternRouter } from "./pattern.routes.js";
 import { personRouter } from "./person.routes.js";
 import { questionRouter } from "./question.routes.js";
 
@@ -13,7 +20,12 @@ apiRouter.get("/health", (_req, res) => {
 });
 
 apiRouter.use("/auth", authRouter);
+apiRouter.use("/people", personPatternRouter);
+apiRouter.use("/people", personObservationRouter);
 apiRouter.use("/people/:personId/interactions", personInteractionRouter);
 apiRouter.use("/people", personRouter);
+apiRouter.use("/interactions", analysisRouter);
+apiRouter.use("/interactions", interactionObservationRouter);
 apiRouter.use("/interactions", questionRouter);
 apiRouter.use("/interactions", interactionRouter);
+apiRouter.use("/observations", observationRouter);

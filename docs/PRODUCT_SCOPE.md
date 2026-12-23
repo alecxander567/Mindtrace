@@ -6,12 +6,14 @@ Status: Phase 0 proposal. "Mindtrace" is still a working product name.
 
 Mindtrace is a private, AI-assisted reflection tool for interpersonal
 interactions. A user records what they observed in their own words, answers
-neutral clarification questions, and receives a structured analysis that
-separates observations from interpretations, offers plausible alternative
-explanations, and states what is unknown.
+neutral clarification questions, and receives a structured analysis of the
+other person's behavior toward them that separates observations from
+interpretations, offers plausible alternative explanations, states what is
+unknown, and may include practical advice.
 
-The product helps the user think more carefully. It does not tell the user what
-another person "really" thinks, feels, or intends.
+The product helps the user think more carefully about the other person's
+behavior. It does not tell the user what another person "really" thinks,
+feels, or intends, and the report is not an evaluation of the user.
 
 ## 2. Explicit non-goals
 

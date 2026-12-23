@@ -2,6 +2,64 @@ export type InteractionChannel = "in_person" | "chat" | "call" | "group" | "othe
 export type InteractionStatus = "draft" | "pending" | "analyzed";
 export type QuestionType = "choice" | "free_text";
 
+export type BehaviorCategory =
+  | "support"
+  | "criticism"
+  | "dismissiveness"
+  | "respect"
+  | "boundary_pressure"
+  | "honesty"
+  | "avoidance"
+  | "responsiveness"
+  | "other";
+export type BehaviorPolarity = "positive" | "neutral" | "concerning";
+export type ObservationSourceType = "user_entered" | "ai_extracted" | "user_confirmed";
+export type PatternFrequencyLabel =
+  | "isolated"
+  | "occasional"
+  | "frequent"
+  | "recurring_across_contexts";
+export type ReadingKind = "emotion" | "intent" | "motive";
+export type EvidenceStrength = "weak" | "moderate" | "strong";
+
+export const READING_KIND_LABELS: Record<ReadingKind, string> = {
+  emotion: "Possible emotion",
+  intent: "Possible intention",
+  motive: "Possible motive",
+};
+
+export const EVIDENCE_LABELS: Record<EvidenceStrength, string> = {
+  weak: "Weak evidence",
+  moderate: "Moderate evidence",
+  strong: "Strong evidence",
+};
+
+export const CATEGORY_LABELS: Record<BehaviorCategory, string> = {
+  support: "Support",
+  criticism: "Criticism",
+  dismissiveness: "Dismissiveness",
+  respect: "Respect",
+  boundary_pressure: "Boundary pressure",
+  honesty: "Honesty",
+  avoidance: "Avoidance",
+  responsiveness: "Responsiveness",
+  other: "Other",
+};
+
+export const POLARITY_LABELS: Record<BehaviorPolarity, string> = {
+  positive: "Positive",
+  neutral: "Neutral",
+  concerning: "Concerning",
+};
+export const POLARITIES = Object.keys(POLARITY_LABELS) as BehaviorPolarity[];
+
+export const FREQUENCY_LABELS: Record<PatternFrequencyLabel, string> = {
+  isolated: "Isolated",
+  occasional: "Occasional",
+  frequent: "Frequent",
+  recurring_across_contexts: "Recurring across contexts",
+};
+
 export const CHANNEL_LABELS: Record<InteractionChannel, string> = {
   in_person: "In person",
   chat: "Chat",
@@ -54,4 +112,93 @@ export interface Interaction {
   createdAt: string;
   updatedAt: string;
   questions?: FollowUpQuestion[];
+  observations?: BehaviorObservation[];
+}
+
+export interface BehaviorObservation {
+  id: string;
+  interactionId: string;
+  category: BehaviorCategory;
+  description: string;
+  polarity: BehaviorPolarity;
+  sourceType: ObservationSourceType;
+  createdAt: string;
+  updatedAt: string;
+  interaction?: {
+    id: string;
+    occurredAt: string;
+    interactionChannel: InteractionChannel;
+  };
+}
+
+export interface PossibleReading {
+  reading: string;
+  kind: ReadingKind;
+  evidence_strength: EvidenceStrength;
+  evidence_for?: string[];
+  evidence_against?: string[];
+}
+
+export interface ReportFacts {
+  channel: InteractionChannel;
+  occurredAt: string;
+  questionCount: number;
+  answeredQuestionCount: number;
+  observationCount: number;
+  reviewedObservationCount: number;
+  narrativeIncluded: boolean;
+}
+
+export interface AnalysisReportContent {
+  summary: string;
+  observations: {
+    description: string;
+    category: BehaviorCategory;
+    polarity: BehaviorPolarity;
+  }[];
+  possible_interpretations: {
+    explanation: string;
+    supporting_details: string[];
+    limitations: string[];
+  }[];
+  alternative_explanations: string[];
+  missing_context: string[];
+  possible_readings?: PossibleReading[];
+  suggested_next_steps: string[];
+  limitations: string[];
+}
+
+export interface AnalysisReport {
+  id: string;
+  interactionId: string;
+  reportVersion: number;
+  modelProvider: string;
+  modelName: string;
+  promptVersion: string;
+  generatedAt: string;
+  isCurrent: boolean;
+  isStale: boolean;
+  content: AnalysisReportContent;
+  facts?: ReportFacts;
+}
+
+export interface AnalyzeInteractionResult {
+  report: AnalysisReport;
+  needsMoreContext: boolean;
+}
+
+export interface BehaviorPattern {
+  id: string;
+  category: BehaviorCategory;
+  summary: string;
+  frequencyLabel: PatternFrequencyLabel;
+  occurrenceCount: number;
+  relevantInteractionCount: number;
+  firstObservedAt: string;
+  lastObservedAt: string;
+  updatedAt: string;
+  occurrences: {
+    id: string;
+    behaviorObservation: BehaviorObservation;
+  }[];
 }

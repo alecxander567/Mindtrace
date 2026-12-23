@@ -3,6 +3,7 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useCallback, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { deleteInteraction, getInteraction } from "../api/interactions.api";
+import { analyzeInteraction } from "../api/analysis.api";
 import { generateQuestions } from "../api/questions.api";
 import { BackLink } from "../components/BackLink";
 import { Button } from "../components/Button";
@@ -11,6 +12,7 @@ import { ErrorNotice } from "../components/ErrorNotice";
 import { LoadingState } from "../components/LoadingState";
 import { Screen } from "../components/Screen";
 import { useAuth } from "../features/auth/useAuth";
+import { useAlert } from "../features/alerts/useAlert";
 import type { PeopleStackParamList } from "../navigation/types";
 import { colors, radius, spacing, typography } from "../theme";
 import type { Interaction } from "../types/domain";
@@ -22,10 +24,10 @@ type Props = NativeStackScreenProps<PeopleStackParamList, "InteractionDetail">;
 export function InteractionDetailScreen({ route, navigation }: Props) {
   const { interactionId } = route.params;
   const { withAuth } = useAuth();
+  const { runWithFeedback } = useAlert();
 
   const [interaction, setInteraction] = useState<Interaction | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   const load = useCallback(async (): Promise<void> => {
@@ -46,39 +48,59 @@ export function InteractionDetailScreen({ route, navigation }: Props) {
   );
 
   async function handleGenerate(): Promise<void> {
-    setBusy(true);
-    setError(null);
-    try {
-      const questions = await withAuth((token) => generateQuestions(token, interactionId));
+    const result = await runWithFeedback(
+      () => withAuth((token) => generateQuestions(token, interactionId)),
+      {
+        loading: "Generating questions...",
+        success: {
+          title: "Questions generated",
+          message: "New clarifying questions are ready.",
+        },
+        errorTitle: "Could not generate questions",
+      },
+    );
+
+    if (result.ok) {
       setInteraction((current) =>
-        current ? { ...current, questions, status: "pending" } : current,
+        current ? { ...current, questions: result.value, status: "pending" } : current,
       );
-    } catch (generateError) {
-      setError(
-        generateError instanceof Error
-          ? generateError.message
-          : "Could not generate questions.",
-      );
-    } finally {
-      setBusy(false);
+    }
+  }
+
+  async function handleAnalyze(): Promise<void> {
+    const result = await runWithFeedback(
+      () => withAuth((token) => analyzeInteraction(token, interactionId)),
+      {
+        loading: "Analyzing the interaction...",
+        success: {
+          title: "Analysis ready",
+          message: "A new report version was generated.",
+        },
+        errorTitle: "Could not analyze the interaction",
+      },
+    );
+
+    if (result.ok && interaction) {
+      navigation.navigate("Report", { interactionId });
     }
   }
 
   async function handleDelete(): Promise<void> {
-    setBusy(true);
-    setError(null);
-    try {
-      await withAuth((token) => deleteInteraction(token, interactionId));
+    const result = await runWithFeedback(
+      () => withAuth((token) => deleteInteraction(token, interactionId)),
+      {
+        loading: "Deleting interaction...",
+        success: {
+          title: "Interaction deleted",
+          message: "The interaction and its reports and observations were deleted.",
+        },
+        errorTitle: "Could not delete the interaction",
+      },
+    );
+
+    if (result.ok) {
       setConfirmingDelete(false);
       navigation.goBack();
-    } catch (deleteError) {
-      setError(
-        deleteError instanceof Error
-          ? deleteError.message
-          : "Could not delete the interaction.",
-      );
-    } finally {
-      setBusy(false);
     }
   }
 
@@ -124,11 +146,7 @@ export function InteractionDetailScreen({ route, navigation }: Props) {
               <Text style={styles.muted}>
                 No questions yet. Generate a few neutral follow-ups from your observation.
               </Text>
-              <Button
-                label="Generate questions"
-                loading={busy}
-                onPress={() => void handleGenerate()}
-              />
+              <Button label="Generate questions" onPress={() => void handleGenerate()} />
             </>
           ) : (
             <>
@@ -147,6 +165,23 @@ export function InteractionDetailScreen({ route, navigation }: Props) {
             </>
           )}
 
+          <Text style={styles.sectionTitle}>Analyze the interaction</Text>
+          <Text style={styles.muted}>
+            Mindtrace evaluates the behavior you described and turns it into a detailed
+            report. Your answers are included.
+          </Text>
+          {interaction.status === "analyzed" ? (
+            <Button
+              label="View latest report"
+              onPress={() => navigation.navigate("Report", { interactionId })}
+            />
+          ) : (
+            <Button
+              label="Analyze interaction"
+              onPress={() => void handleAnalyze()}
+            />
+          )}
+
           <View style={styles.actions}>
             <Button
               label="Edit interaction"
@@ -161,7 +196,6 @@ export function InteractionDetailScreen({ route, navigation }: Props) {
             <Button
               label="Delete interaction"
               variant="ghost"
-              disabled={busy}
               onPress={() => setConfirmingDelete(true)}
             />
           </View>
@@ -171,23 +205,17 @@ export function InteractionDetailScreen({ route, navigation }: Props) {
       <ConfirmModal
         visible={confirmingDelete}
         title="Delete interaction?"
-        message="This permanently deletes the interaction, its questions, and any answers."
+        message="This permanently deletes the interaction, its questions, answers, observations, and reports."
         confirmLabel="Delete"
         destructive
-        busy={busy}
-        onCancel={() => {
-          if (!busy) {
-            setConfirmingDelete(false);
-          }
-        }}
+        onCancel={() => setConfirmingDelete(false)}
         onConfirm={() => void handleDelete()}
       />
     </Screen>
   );
 }
 
-function Section({ label, text }: { label: string; text: string }) {
-  return (
+function Section({ label, text }: { label: string; text: string }) {  return (
     <View style={styles.section}>
       <Text style={styles.sectionLabel}>{label}</Text>
       <Text style={styles.sectionText}>{text}</Text>

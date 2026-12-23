@@ -9,6 +9,7 @@ import { LoadingState } from "../components/LoadingState";
 import { Screen } from "../components/Screen";
 import { TextField } from "../components/TextField";
 import { useAuth } from "../features/auth/useAuth";
+import { useAlert } from "../features/alerts/useAlert";
 import type { PeopleStackParamList } from "../navigation/types";
 import { colors, spacing, typography } from "../theme";
 
@@ -17,6 +18,7 @@ type Props = NativeStackScreenProps<PeopleStackParamList, "PersonForm">;
 export function PersonFormScreen({ route, navigation }: Props) {
   const personId = route.params.personId;
   const { withAuth } = useAuth();
+  const { runWithFeedback } = useAlert();
 
   const [displayName, setDisplayName] = useState("");
   const [relationshipType, setRelationshipType] = useState("");
@@ -24,7 +26,6 @@ export function PersonFormScreen({ route, navigation }: Props) {
   const [fieldError, setFieldError] = useState<string | undefined>();
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(Boolean(personId));
-  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     if (!personId) {
@@ -67,28 +68,30 @@ export function PersonFormScreen({ route, navigation }: Props) {
     }
 
     setFieldError(undefined);
-    setError(null);
-    setSubmitting(true);
 
-    try {
-      const input = {
-        displayName: name,
-        relationshipType: relationshipType.trim() || undefined,
-        privateNotes: privateNotes.trim() || undefined,
-      };
+    const input = {
+      displayName: name,
+      relationshipType: relationshipType.trim() || undefined,
+      privateNotes: privateNotes.trim() || undefined,
+    };
 
-      if (personId) {
-        await withAuth((token) => updatePerson(token, personId, input));
-      } else {
-        await withAuth((token) => createPerson(token, input));
-      }
+    const result = await runWithFeedback(
+      () =>
+        withAuth((token) =>
+          personId ? updatePerson(token, personId, input) : createPerson(token, input),
+        ),
+      {
+        loading: personId ? "Saving changes..." : "Creating person...",
+        success: {
+          title: personId ? "Person updated" : "Person created",
+          message: "Your changes were saved.",
+        },
+        errorTitle: "Could not save the profile",
+      },
+    );
+
+    if (result.ok) {
       navigation.goBack();
-    } catch (submitError) {
-      setError(
-        submitError instanceof Error ? submitError.message : "Could not save the profile.",
-      );
-    } finally {
-      setSubmitting(false);
     }
   }
 
@@ -138,7 +141,6 @@ export function PersonFormScreen({ route, navigation }: Props) {
 
       <Button
         label={personId ? "Save changes" : "Create person"}
-        loading={submitting}
         onPress={() => void handleSubmit()}
       />
     </Screen>

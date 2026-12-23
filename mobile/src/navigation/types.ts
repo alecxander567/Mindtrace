@@ -13,6 +13,8 @@ export type PeopleStackParamList = {
   InteractionForm: { personId: string; interactionId?: string };
   InteractionDetail: { interactionId: string };
   Questions: { interactionId: string };
+  Report: { interactionId: string };
+  Patterns: { personId: string };
 };
 
 export type MainTabParamList = {

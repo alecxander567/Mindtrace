@@ -6,6 +6,7 @@ import { useFonts } from "expo-font";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { LoadingState } from "./src/components/LoadingState";
+import { AlertProvider } from "./src/features/alerts/AlertContext";
 import { AuthProvider } from "./src/features/auth/AuthContext";
 import { RootNavigator } from "./src/navigation/RootNavigator";
 
@@ -23,8 +24,10 @@ export default function App() {
         <LoadingState message="Loading Mindtrace..." />
       ) : (
         <AuthProvider>
-          <StatusBar style="dark" />
-          <RootNavigator />
+          <AlertProvider>
+            <StatusBar style="dark" />
+            <RootNavigator />
+          </AlertProvider>
         </AuthProvider>
       )}
     </SafeAreaProvider>

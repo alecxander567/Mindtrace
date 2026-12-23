@@ -33,8 +33,10 @@ professional psychological advice or direct communication.
     based on the initial account.
 -   **Detailed Narratives** --- Describe the interaction freely after
     answering initial questions.
--   **Behavioral Analysis** --- Explore possible interpretations,
-    alternative explanations, supporting details, and missing context.
+-   **Behavioral Analysis** --- Examine the other person's reported
+    behavior toward you, with possible meanings, alternative
+    explanations, supporting details, missing context, and practical
+    advice.
 -   **Behavior Monitoring** --- Track user-recorded observations over
     time.
 -   **Frequency Classification** --- Distinguish isolated, occasional,

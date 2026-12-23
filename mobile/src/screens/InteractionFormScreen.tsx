@@ -8,35 +8,35 @@ import {
 } from "../api/interactions.api";
 import { BackLink } from "../components/BackLink";
 import { Button } from "../components/Button";
+import { DateTimeField } from "../components/DateTimeField";
 import { ErrorNotice } from "../components/ErrorNotice";
 import { LoadingState } from "../components/LoadingState";
 import { Screen } from "../components/Screen";
 import { TextField } from "../components/TextField";
 import { useAuth } from "../features/auth/useAuth";
+import { useAlert } from "../features/alerts/useAlert";
 import type { PeopleStackParamList } from "../navigation/types";
 import { colors, radius, spacing, typography } from "../theme";
 import type { InteractionChannel } from "../types/domain";
 import { CHANNELS, CHANNEL_LABELS } from "../types/domain";
-import { formatDateTimeLocal, parseLocalDateTime } from "../utils/date";
 
 type Props = NativeStackScreenProps<PeopleStackParamList, "InteractionForm">;
 
 export function InteractionFormScreen({ route, navigation }: Props) {
   const { personId, interactionId } = route.params;
   const { withAuth } = useAuth();
+  const { runWithFeedback } = useAlert();
 
-  const [occurredAtText, setOccurredAtText] = useState(formatDateTimeLocal(new Date()));
+  const [occurredAt, setOccurredAt] = useState(new Date());
   const [channel, setChannel] = useState<InteractionChannel>("in_person");
   const [context, setContext] = useState("");
   const [observation, setObservation] = useState("");
   const [narrative, setNarrative] = useState("");
   const [reflection, setReflection] = useState("");
   const [interpretation, setInterpretation] = useState("");
-  const [dateError, setDateError] = useState<string | undefined>();
   const [observationError, setObservationError] = useState<string | undefined>();
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(Boolean(interactionId));
-  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     if (!interactionId) {
@@ -49,7 +49,7 @@ export function InteractionFormScreen({ route, navigation }: Props) {
       try {
         const interaction = await withAuth((token) => getInteraction(token, interactionId));
         if (!cancelled) {
-          setOccurredAtText(formatDateTimeLocal(new Date(interaction.occurredAt)));
+          setOccurredAt(new Date(interaction.occurredAt));
           setChannel(interaction.interactionChannel);
           setContext(interaction.context ?? "");
           setObservation(interaction.initialObservation);
@@ -76,50 +76,56 @@ export function InteractionFormScreen({ route, navigation }: Props) {
   }, [interactionId, withAuth]);
 
   async function handleSubmit(): Promise<void> {
-    const occurredAt = parseLocalDateTime(occurredAtText);
     const observationText = observation.trim();
 
-    setDateError(occurredAt ? undefined : "Use the format YYYY-MM-DD HH:mm.");
     setObservationError(observationText ? undefined : "Describe what happened.");
 
-    if (!occurredAt || !observationText) {
+    if (!observationText) {
       return;
     }
-
-    setError(null);
-    setSubmitting(true);
 
     const optional = (value: string): string | undefined => {
       const trimmed = value.trim();
       return interactionId ? trimmed : trimmed || undefined;
     };
 
-    try {
-      const input = {
-        occurredAt: occurredAt.toISOString(),
-        interactionChannel: channel,
-        context: optional(context),
-        initialObservation: observationText,
-        detailedNarrative: optional(narrative),
-        userReflection: optional(reflection),
-        userInterpretation: optional(interpretation),
-      };
+    const input = {
+      occurredAt: occurredAt.toISOString(),
+      interactionChannel: channel,
+      context: optional(context),
+      initialObservation: observationText,
+      detailedNarrative: optional(narrative),
+      userReflection: optional(reflection),
+      userInterpretation: optional(interpretation),
+    };
 
-      if (interactionId) {
-        await withAuth((token) => updateInteraction(token, interactionId, input));
-        navigation.goBack();
-      } else {
-        const saved = await withAuth((token) =>
-          createInteraction(token, personId, input),
-        );
-        navigation.replace("InteractionDetail", { interactionId: saved.id });
-      }
-    } catch (submitError) {
-      setError(
-        submitError instanceof Error ? submitError.message : "Could not save the interaction.",
-      );
-    } finally {
-      setSubmitting(false);
+    const result = await runWithFeedback(
+      () =>
+        withAuth((token) =>
+          interactionId
+            ? updateInteraction(token, interactionId, input)
+            : createInteraction(token, personId, input),
+        ),
+      {
+        loading: interactionId ? "Saving changes..." : "Saving interaction...",
+        success: interactionId
+          ? { title: "Interaction updated", message: "Your changes were saved." }
+          : {
+              title: "Interaction saved",
+              message: "You can now analyze it or answer clarifying questions.",
+            },
+        errorTitle: "Could not save the interaction",
+      },
+    );
+
+    if (!result.ok) {
+      return;
+    }
+
+    if (interactionId) {
+      navigation.goBack();
+    } else {
+      navigation.replace("InteractionDetail", { interactionId: result.value.id });
     }
   }
 
@@ -141,14 +147,7 @@ export function InteractionFormScreen({ route, navigation }: Props) {
 
       {error ? <ErrorNotice message={error} /> : null}
 
-      <TextField
-        label="When"
-        value={occurredAtText}
-        onChangeText={setOccurredAtText}
-        error={dateError}
-        placeholder="2026-12-22 14:30"
-        autoCapitalize="none"
-      />
+      <DateTimeField label="When" value={occurredAt} onChange={setOccurredAt} />
 
       <Text style={styles.fieldLabel}>Channel</Text>
       <View style={styles.chips}>
@@ -223,7 +222,6 @@ export function InteractionFormScreen({ route, navigation }: Props) {
 
       <Button
         label={interactionId ? "Save changes" : "Save interaction"}
-        loading={submitting}
         onPress={() => void handleSubmit()}
       />
     </Screen>

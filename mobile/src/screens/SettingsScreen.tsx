@@ -1,21 +1,20 @@
-import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { Button } from "../components/Button";
 import { Screen } from "../components/Screen";
+import { useAlert } from "../features/alerts/useAlert";
 import { useAuth } from "../features/auth/useAuth";
 import { colors, radius, spacing, typography } from "../theme";
 
 export function SettingsScreen() {
   const { user, logout } = useAuth();
-  const [loggingOut, setLoggingOut] = useState(false);
+  const { runWithFeedback } = useAlert();
 
   async function handleLogout(): Promise<void> {
-    setLoggingOut(true);
-    try {
-      await logout();
-    } finally {
-      setLoggingOut(false);
-    }
+    await runWithFeedback(() => logout(), {
+      loading: "Logging out...",
+      success: { title: "Logged out", message: "Your session ended on this device." },
+      errorTitle: "Could not log out",
+    });
   }
 
   return (
@@ -42,7 +41,6 @@ export function SettingsScreen() {
       <Button
         label="Log out"
         variant="secondary"
-        loading={loggingOut}
         onPress={() => void handleLogout()}
       />
     </Screen>

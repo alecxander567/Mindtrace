@@ -25,3 +25,54 @@ export const QuestionType = {
   FreeText: "free_text",
 } as const;
 export type QuestionType = (typeof QuestionType)[keyof typeof QuestionType];
+
+/** Controlled behavior categories shared by AI extraction and user edits. */
+export const BehaviorCategory = {
+  Support: "support",
+  Criticism: "criticism",
+  Dismissiveness: "dismissiveness",
+  Respect: "respect",
+  BoundaryPressure: "boundary_pressure",
+  Honesty: "honesty",
+  Avoidance: "avoidance",
+  Responsiveness: "responsiveness",
+  Other: "other",
+} as const;
+export type BehaviorCategory = (typeof BehaviorCategory)[keyof typeof BehaviorCategory];
+export const BEHAVIOR_CATEGORIES = Object.values(BehaviorCategory) as [
+  BehaviorCategory,
+  ...BehaviorCategory[],
+];
+
+export const BehaviorPolarity = {
+  Positive: "positive",
+  Neutral: "neutral",
+  Concerning: "concerning",
+} as const;
+export type BehaviorPolarity = (typeof BehaviorPolarity)[keyof typeof BehaviorPolarity];
+export const BEHAVIOR_POLARITIES = Object.values(BehaviorPolarity) as [
+  BehaviorPolarity,
+  ...BehaviorPolarity[],
+];
+
+/**
+ * Where an observation came from. `ai_extracted` has not been reviewed;
+ * `user_confirmed` is an AI extraction the user kept or corrected;
+ * `user_entered` was written by the user from the start.
+ */
+export const ObservationSourceType = {
+  UserEntered: "user_entered",
+  AiExtracted: "ai_extracted",
+  UserConfirmed: "user_confirmed",
+} as const;
+export type ObservationSourceType =
+  (typeof ObservationSourceType)[keyof typeof ObservationSourceType];
+
+export const PatternFrequencyLabel = {
+  Isolated: "isolated",
+  Occasional: "occasional",
+  Frequent: "frequent",
+  RecurringAcrossContexts: "recurring_across_contexts",
+} as const;
+export type PatternFrequencyLabel =
+  (typeof PatternFrequencyLabel)[keyof typeof PatternFrequencyLabel];

@@ -205,20 +205,22 @@ The report should contain:
   -----------------------------------------------------------------------
   Report section                      Description
   ----------------------------------- -----------------------------------
-  Interaction summary                 Neutral summary of the user's
-                                      account
+  Behavior summary                    Neutral summary of the other
+                                      person's reported behavior toward
+                                      the user
 
-  Observable behaviors                Specific actions or statements
-                                      reported
+  Observable behaviors                The other person's specific
+                                      actions or statements, as reported
 
-  Possible interpretations            Plausible explanations, framed as
+  Possible interpretations            Plausible explanations for the
+                                      other person's behavior, framed as
                                       hypotheses
 
   Alternative explanations            Other explanations that fit the
                                       available facts
 
   Supporting observations             Details that support each
-                                      interpretation
+                                      interpretation of their behavior
 
   Contradictory / missing evidence    Details that weaken or cannot
                                       establish an interpretation
@@ -226,12 +228,23 @@ The report should contain:
   Contextual factors                  Situation, timing, stress,
                                       communication differences, etc.
 
-  Suggested next steps                Constructive communication,
+  Advice for the user                 Constructive communication,
                                       clarification, or boundaries
+
+  Possible readings                   Hypotheses about possible
+                                      emotions, intentions, or motives
+                                      with an evidence strength and
+                                      explicit evidence for / against,
+                                      never a measurement of the
+                                      person's mind
 
   Confidence / limitations            Qualitative evidence strength and
                                       what remains unknown
   -----------------------------------------------------------------------
+
+The subject of the report is the other person's behavior toward the
+user. The user's feelings and interpretation provide context; the report
+must not evaluate the user's personality, motives, or conduct.
 
 Do not output a definitive statement about another person's intentions,
 mental health, personality disorder, or moral character.
@@ -276,6 +289,12 @@ source interaction behind a pattern.
 Reports should be versioned or linked to the interaction and analysis
 context that produced them. If a user edits an interaction, mark the
 previous report as potentially outdated and allow re-analysis.
+
+The report response also includes deterministic facts computed from the
+user's records (answered questions, observation and review counts,
+whether a narrative was provided). Display those separately from model
+inference so the user can see what is recorded fact and what is a
+hypothesis.
 
 ## 5. AI Orchestration Design
 
@@ -342,11 +361,12 @@ shape:
 
 ``` json
 {
-  "summary": "Neutral summary of the user's account.",
+  "summary": "Neutral summary of the other person's reported behavior toward the user.",
   "observations": [
     {
-      "description": "The person changed the subject after the user shared an achievement.",
-      "source": "user_narrative"
+      "description": "They changed the subject after the user shared an achievement.",
+      "category": "dismissiveness",
+      "polarity": "neutral"
     }
   ],
   "possible_interpretations": [
@@ -361,6 +381,15 @@ shape:
   ],
   "missing_context": [
     "Whether this has happened in other conversations."
+  ],
+  "possible_readings": [
+    {
+      "reading": "They may have felt uncomfortable with the topic.",
+      "kind": "emotion",
+      "evidence_strength": "moderate",
+      "evidence_for": ["They changed the subject right after the user shared news."],
+      "evidence_against": ["They stayed in the conversation and kept replying."]
+    }
   ],
   "suggested_next_steps": [
     "Consider asking a neutral question about the change in conversation."
@@ -674,6 +703,10 @@ Prefix: `/api/v1`
   GET      `/people/:personId/timeline`       Interaction timeline
   GET      `/people/:personId/patterns`       Behavior pattern summaries
   GET      `/people/:personId/observations`   Recorded observations
+  POST     `/people/:personId/observations`   Add an observation
+  GET      `/interactions/:interactionId/observations`  Observations for one interaction
+  PATCH    `/observations/:observationId`     Confirm or correct an observation
+  DELETE   `/observations/:observationId`     Delete an observation
   GET      `/people/:personId/overview`       Monitoring overview
 
 ### Account and privacy

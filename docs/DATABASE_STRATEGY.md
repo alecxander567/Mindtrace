@@ -1,7 +1,7 @@
 # Database Strategy
 
-Status: implemented in Phase 1 for MySQL. The PostgreSQL migration SQL is
-checked in but has not been run against a live PostgreSQL server yet (no local
+Status: implemented through Phase 7 for MySQL. The PostgreSQL migrations are
+checked in but have not been run against a live PostgreSQL server yet (no local
 PostgreSQL instance). MySQL for local development, PostgreSQL (Neon) for
 production, both accessed through Prisma.
 

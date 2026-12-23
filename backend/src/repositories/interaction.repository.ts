@@ -6,6 +6,9 @@ const withQuestions = {
     orderBy: { displayOrder: "asc" },
     include: { answer: true },
   },
+  observations: {
+    orderBy: { createdAt: "asc" },
+  },
 } satisfies Prisma.InteractionInclude;
 
 interface ListByPersonInput {

@@ -1,10 +1,12 @@
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { InteractionDetailScreen } from "../screens/InteractionDetailScreen";
 import { InteractionFormScreen } from "../screens/InteractionFormScreen";
+import { PatternsScreen } from "../screens/PatternsScreen";
 import { PeopleListScreen } from "../screens/PeopleListScreen";
 import { PersonDetailScreen } from "../screens/PersonDetailScreen";
 import { PersonFormScreen } from "../screens/PersonFormScreen";
 import { QuestionsScreen } from "../screens/QuestionsScreen";
+import { ReportScreen } from "../screens/ReportScreen";
 import { colors } from "../theme";
 import type { PeopleStackParamList } from "./types";
 
@@ -24,6 +26,8 @@ export function PeopleStack() {
       <Stack.Screen name="InteractionForm" component={InteractionFormScreen} />
       <Stack.Screen name="InteractionDetail" component={InteractionDetailScreen} />
       <Stack.Screen name="Questions" component={QuestionsScreen} />
+      <Stack.Screen name="Report" component={ReportScreen} />
+      <Stack.Screen name="Patterns" component={PatternsScreen} />
     </Stack.Navigator>
   );
 }

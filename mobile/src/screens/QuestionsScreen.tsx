@@ -13,6 +13,7 @@ import { ErrorNotice } from "../components/ErrorNotice";
 import { LoadingState } from "../components/LoadingState";
 import { Screen } from "../components/Screen";
 import { TextField } from "../components/TextField";
+import { useAlert } from "../features/alerts/useAlert";
 import { useAuth } from "../features/auth/useAuth";
 import type { PeopleStackParamList } from "../navigation/types";
 import { colors, radius, spacing, typography } from "../theme";
@@ -23,12 +24,11 @@ type Props = NativeStackScreenProps<PeopleStackParamList, "Questions">;
 export function QuestionsScreen({ route, navigation }: Props) {
   const { interactionId } = route.params;
   const { withAuth } = useAuth();
+  const { showAlert, runWithFeedback } = useAlert();
 
   const [questions, setQuestions] = useState<FollowUpQuestion[] | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
 
   const applyQuestions = useCallback((next: FollowUpQuestion[]): void => {
     setQuestions(next);
@@ -56,23 +56,23 @@ export function QuestionsScreen({ route, navigation }: Props) {
     void load();
   }, [load]);
 
-  async function run(action: () => Promise<void>): Promise<void> {
-    setBusy(true);
-    setError(null);
-    setMessage(null);
-    try {
-      await action();
-    } catch (runError) {
-      setError(runError instanceof Error ? runError.message : "The request failed.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
   function handleGenerate(): void {
-    void run(async () => {
-      applyQuestions(await withAuth((token) => generateQuestions(token, interactionId)));
-    });
+    void (async () => {
+      const result = await runWithFeedback(
+        () => withAuth((token) => generateQuestions(token, interactionId)),
+        {
+          loading: "Generating questions...",
+          success: {
+            title: "Questions generated",
+            message: "New clarifying questions are ready to answer.",
+          },
+          errorTitle: "Could not generate questions",
+        },
+      );
+      if (result.ok) {
+        applyQuestions(result.value);
+      }
+    })();
   }
 
   function handleSave(): void {
@@ -81,21 +81,46 @@ export function QuestionsScreen({ route, navigation }: Props) {
       .filter((entry) => entry.answerText.length > 0);
 
     if (entries.length === 0) {
-      setMessage("Answer at least one question first.");
+      showAlert({
+        title: "Nothing to save",
+        message: "Answer at least one question first.",
+        tone: "info",
+      });
       return;
     }
 
-    void run(async () => {
-      applyQuestions(await withAuth((token) => saveAnswers(token, interactionId, entries)));
-      setMessage("Answers saved.");
-    });
+    void (async () => {
+      const result = await runWithFeedback(
+        () => withAuth((token) => saveAnswers(token, interactionId, entries)),
+        {
+          loading: "Saving answers...",
+          success: { title: "Answers saved", message: "Your answers were saved." },
+          errorTitle: "Could not save answers",
+        },
+      );
+      if (result.ok) {
+        applyQuestions(result.value);
+      }
+    })();
   }
 
   function handleFollowUp(): void {
-    void run(async () => {
-      applyQuestions(await withAuth((token) => followUpQuestions(token, interactionId)));
-      setMessage("Follow-up questions added.");
-    });
+    void (async () => {
+      const result = await runWithFeedback(
+        () => withAuth((token) => followUpQuestions(token, interactionId)),
+        {
+          loading: "Adding follow-up questions...",
+          success: {
+            title: "Follow-up questions added",
+            message: "More clarifying questions were appended.",
+          },
+          errorTitle: "Could not add follow-up questions",
+        },
+      );
+      if (result.ok) {
+        applyQuestions(result.value);
+      }
+    })();
   }
 
   if (questions === null && !error) {
@@ -121,12 +146,10 @@ export function QuestionsScreen({ route, navigation }: Props) {
         </View>
       ) : null}
 
-      {message ? <Text style={styles.message}>{message}</Text> : null}
-
       {questions && questions.length === 0 ? (
         <>
           <Text style={styles.muted}>No questions yet.</Text>
-          <Button label="Generate questions" loading={busy} onPress={handleGenerate} />
+          <Button label="Generate questions" onPress={handleGenerate} />
         </>
       ) : null}
 
@@ -176,11 +199,10 @@ export function QuestionsScreen({ route, navigation }: Props) {
           ))}
 
           <View style={styles.actions}>
-            <Button label="Save answers" loading={busy} onPress={handleSave} />
+            <Button label="Save answers" onPress={handleSave} />
             <Button
               label="Ask follow-up questions"
               variant="secondary"
-              disabled={busy}
               onPress={handleFollowUp}
             />
           </View>
@@ -202,11 +224,6 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xl,
   },
   errorBlock: {
-    marginBottom: spacing.lg,
-  },
-  message: {
-    ...typography.body,
-    color: colors.semantic.success,
     marginBottom: spacing.lg,
   },
   muted: {
