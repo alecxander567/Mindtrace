@@ -33,6 +33,7 @@ interface ReportResponse {
         reviewedObservationCount: number;
         narrativeIncluded: boolean;
       };
+      evidence: { id: string; description: string; category: string }[];
     };
     needsMoreContext: boolean;
   };
@@ -92,6 +93,8 @@ describe("Interaction analysis", () => {
     expect(body.data.report.facts.observationCount).toBe(2);
     expect(body.data.report.facts.reviewedObservationCount).toBe(0);
     expect(body.data.report.facts.narrativeIncluded).toBe(false);
+    expect(body.data.report.evidence.length).toBe(2);
+    expect(body.data.report.evidence[0]?.id).toBeTruthy();
     expect(body.data.needsMoreContext).toBe(true);
 
     const detail = await api

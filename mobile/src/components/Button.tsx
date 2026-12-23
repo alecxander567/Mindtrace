@@ -1,6 +1,6 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text } from "react-native";
 import type { PressableProps } from "react-native";
-import { colors, radius, spacing, typography } from "../theme";
+import { createThemedStyles, radius, spacing, typography, useTheme } from "../theme";
 
 type ButtonVariant = "primary" | "secondary" | "ghost" | "destructive";
 
@@ -17,7 +17,22 @@ export function Button({
   disabled,
   ...rest
 }: ButtonProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const isDisabled = disabled === true || loading;
+
+  const containerStyles = {
+    primary: styles.primary,
+    secondary: styles.secondary,
+    ghost: styles.ghost,
+    destructive: styles.destructive,
+  } as const;
+  const labelStyles = {
+    primary: styles.primaryLabel,
+    secondary: styles.secondaryLabel,
+    ghost: styles.ghostLabel,
+    destructive: styles.destructiveLabel,
+  } as const;
 
   return (
     <Pressable
@@ -47,61 +62,49 @@ export function Button({
   );
 }
 
-const styles = StyleSheet.create({
-  base: {
-    minHeight: 52,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.lg,
-    borderRadius: radius.pill,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  primary: {
-    backgroundColor: colors.brand[600],
-  },
-  secondary: {
-    backgroundColor: colors.brand[100],
-  },
-  ghost: {
-    backgroundColor: "transparent",
-  },
-  destructive: {
-    backgroundColor: colors.semantic.danger,
-  },
-  pressed: {
-    opacity: 0.85,
-  },
-  disabled: {
-    opacity: 0.5,
-  },
-  label: {
-    ...typography.label,
-    fontSize: 16,
-  },
-  primaryLabel: {
-    color: colors.white,
-  },
-  secondaryLabel: {
-    color: colors.neutral.textOnBrand,
-  },
-  ghostLabel: {
-    color: colors.brand[700],
-  },
-  destructiveLabel: {
-    color: colors.white,
-  },
-});
-
-const containerStyles = {
-  primary: styles.primary,
-  secondary: styles.secondary,
-  ghost: styles.ghost,
-  destructive: styles.destructive,
-} as const;
-
-const labelStyles = {
-  primary: styles.primaryLabel,
-  secondary: styles.secondaryLabel,
-  ghost: styles.ghostLabel,
-  destructive: styles.destructiveLabel,
-} as const;
+const useStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
+    base: {
+      minHeight: 52,
+      paddingVertical: spacing.md,
+      paddingHorizontal: spacing.lg,
+      borderRadius: radius.pill,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    primary: {
+      backgroundColor: colors.brand[600],
+    },
+    secondary: {
+      backgroundColor: colors.brand[200],
+    },
+    ghost: {
+      backgroundColor: "transparent",
+    },
+    destructive: {
+      backgroundColor: colors.semantic.danger,
+    },
+    pressed: {
+      opacity: 0.85,
+    },
+    disabled: {
+      opacity: 0.5,
+    },
+    label: {
+      ...typography.label,
+      fontSize: 16,
+    },
+    primaryLabel: {
+      color: colors.white,
+    },
+    secondaryLabel: {
+      color: colors.brand[800],
+    },
+    ghostLabel: {
+      color: colors.accentText,
+    },
+    destructiveLabel: {
+      color: colors.white,
+    },
+  }),
+);

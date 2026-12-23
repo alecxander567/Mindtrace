@@ -156,6 +156,17 @@ export const analysisReportSchema = z.object({
       narrativeIncluded: z.boolean(),
     })
     .optional(),
+  evidence: z
+    .array(
+      z.object({
+        id: z.string(),
+        description: z.string(),
+        category: behaviorCategorySchema,
+        polarity: behaviorPolaritySchema,
+        sourceType: observationSourceSchema,
+      }),
+    )
+    .optional(),
 });
 
 export const analyzeInteractionResultSchema = z.object({
@@ -178,6 +189,10 @@ export const behaviorPatternSchema = z.object({
   firstObservedAt: z.string(),
   lastObservedAt: z.string(),
   updatedAt: z.string(),
+  trend: z
+    .enum(["increasing", "decreasing", "unchanged", "insufficient_data"])
+    .optional(),
+  changeSummary: z.string().optional(),
   occurrences: z.array(
     z.object({
       id: z.string(),
@@ -189,4 +204,15 @@ export const behaviorPatternSchema = z.object({
 export const interactionPageMetaSchema = z.object({
   nextCursor: z.string().nullable(),
   hasMore: z.boolean(),
+});
+
+export const timelineReportMetaSchema = z.object({
+  id: z.string(),
+  reportVersion: z.number(),
+  generatedAt: z.string(),
+});
+
+export const timelineEntrySchema = interactionSchema.extend({
+  observations: z.array(behaviorObservationSchema),
+  reports: z.array(timelineReportMetaSchema),
 });

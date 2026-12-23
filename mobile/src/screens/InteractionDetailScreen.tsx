@@ -14,7 +14,7 @@ import { Screen } from "../components/Screen";
 import { useAuth } from "../features/auth/useAuth";
 import { useAlert } from "../features/alerts/useAlert";
 import type { PeopleStackParamList } from "../navigation/types";
-import { colors, radius, spacing, typography } from "../theme";
+import { createThemedStyles, radius, spacing, typography } from "../theme";
 import type { Interaction } from "../types/domain";
 import { CHANNEL_LABELS } from "../types/domain";
 import { formatShortDate } from "../utils/date";
@@ -25,6 +25,7 @@ export function InteractionDetailScreen({ route, navigation }: Props) {
   const { interactionId } = route.params;
   const { withAuth } = useAuth();
   const { runWithFeedback } = useAlert();
+  const styles = useStyles();
 
   const [interaction, setInteraction] = useState<Interaction | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -215,7 +216,10 @@ export function InteractionDetailScreen({ route, navigation }: Props) {
   );
 }
 
-function Section({ label, text }: { label: string; text: string }) {  return (
+function Section({ label, text }: { label: string; text: string }) {
+  const styles = useStyles();
+
+  return (
     <View style={styles.section}>
       <Text style={styles.sectionLabel}>{label}</Text>
       <Text style={styles.sectionText}>{text}</Text>
@@ -223,7 +227,8 @@ function Section({ label, text }: { label: string; text: string }) {  return (
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
   title: {
     ...typography.title,
     color: colors.neutral.textPrimary,
@@ -281,4 +286,5 @@ const styles = StyleSheet.create({
     marginTop: spacing.xl,
     gap: spacing.md,
   },
-});
+  }),
+);

@@ -112,3 +112,62 @@ export function calculatePatterns(
     })
     .sort((a, b) => a.category.localeCompare(b.category));
 }
+
+export const PatternTrend = {
+  Increasing: "increasing",
+  Decreasing: "decreasing",
+  Unchanged: "unchanged",
+  InsufficientData: "insufficient_data",
+} as const;
+export type PatternTrend = (typeof PatternTrend)[keyof typeof PatternTrend];
+
+/**
+ * Compares spacing between occurrences in the earlier and later halves of the
+ * recorded period. Descriptive only: it does not predict the future or imply
+ * intent. Closer recent spacing means the behavior appears more often lately.
+ */
+export function calculateTrend(occurredAt: Date[]): PatternTrend {
+  if (occurredAt.length < 3) {
+    return PatternTrend.InsufficientData;
+  }
+
+  const times = occurredAt.map((date) => date.getTime()).sort((a, b) => a - b);
+  const gaps = times
+    .slice(1)
+    .map((time, index) => time - (times[index] ?? time));
+  const midpoint = Math.max(1, Math.floor(gaps.length / 2));
+  const average = (values: number[]): number =>
+    values.length === 0
+      ? 0
+      : values.reduce((sum, value) => sum + value, 0) / values.length;
+
+  const earlierGap = average(gaps.slice(0, midpoint));
+  const laterGap = average(gaps.slice(midpoint));
+
+  if (earlierGap === 0 && laterGap === 0) {
+    return PatternTrend.Unchanged;
+  }
+  if (earlierGap === 0) {
+    return PatternTrend.Decreasing;
+  }
+  if (laterGap < earlierGap * 0.8) {
+    return PatternTrend.Increasing;
+  }
+  if (laterGap > earlierGap * 1.25) {
+    return PatternTrend.Decreasing;
+  }
+  return PatternTrend.Unchanged;
+}
+
+export function describeTrend(trend: PatternTrend): string {
+  switch (trend) {
+    case PatternTrend.Increasing:
+      return "Appears more often in the more recent half of the recorded period.";
+    case PatternTrend.Decreasing:
+      return "Appears less often in the more recent half of the recorded period.";
+    case PatternTrend.Unchanged:
+      return "Appears at a similar rate across the recorded period.";
+    default:
+      return "Not enough occurrences to describe a change.";
+  }
+}

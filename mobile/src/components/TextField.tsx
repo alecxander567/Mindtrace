@@ -2,7 +2,14 @@ import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import type { TextInputProps } from "react-native";
-import { colors, fontFamily, radius, spacing, typography } from "../theme";
+import {
+  createThemedStyles,
+  fontFamily,
+  radius,
+  spacing,
+  typography,
+  useTheme,
+} from "../theme";
 
 interface TextFieldProps extends TextInputProps {
   label?: string;
@@ -16,6 +23,8 @@ export function TextField({
   secureTextEntry = false,
   ...rest
 }: TextFieldProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const [focused, setFocused] = useState(false);
   const [passwordVisible, setPasswordVisible] = useState(false);
 
@@ -67,45 +76,47 @@ export function TextField({
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    marginBottom: spacing.lg,
-  },
-  label: {
-    ...typography.label,
-    color: colors.neutral.textSecondary,
-    marginBottom: spacing.xs,
-  },
-  inputRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: colors.neutral.surface,
-    borderWidth: 1,
-    borderColor: colors.neutral.border,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.md,
-  },
-  input: {
-    flex: 1,
-    paddingVertical: spacing.md,
-    minHeight: 48,
-    color: colors.neutral.textPrimary,
-    fontFamily: fontFamily.regular,
-    fontSize: 16,
-  },
-  focused: {
-    borderColor: colors.brand[600],
-  },
-  inputError: {
-    borderColor: colors.semantic.danger,
-  },
-  iconButton: {
-    paddingLeft: spacing.sm,
-    paddingVertical: spacing.sm,
-  },
-  error: {
-    ...typography.caption,
-    color: colors.semantic.danger,
-    marginTop: spacing.xs,
-  },
-});
+const useStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
+    container: {
+      marginBottom: spacing.lg,
+    },
+    label: {
+      ...typography.label,
+      color: colors.neutral.textSecondary,
+      marginBottom: spacing.xs,
+    },
+    inputRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      backgroundColor: colors.neutral.surface,
+      borderWidth: 1,
+      borderColor: colors.neutral.border,
+      borderRadius: radius.md,
+      paddingHorizontal: spacing.md,
+    },
+    input: {
+      flex: 1,
+      paddingVertical: spacing.md,
+      minHeight: 48,
+      color: colors.neutral.textPrimary,
+      fontFamily: fontFamily.regular,
+      fontSize: 16,
+    },
+    focused: {
+      borderColor: colors.brand[600],
+    },
+    inputError: {
+      borderColor: colors.semantic.danger,
+    },
+    iconButton: {
+      paddingLeft: spacing.sm,
+      paddingVertical: spacing.sm,
+    },
+    error: {
+      ...typography.caption,
+      color: colors.semantic.danger,
+      marginTop: spacing.xs,
+    },
+  }),
+);

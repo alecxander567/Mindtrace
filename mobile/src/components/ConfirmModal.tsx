@@ -1,6 +1,6 @@
 import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { createThemedStyles, radius, spacing, typography } from "../theme";
 import { Button } from "./Button";
-import { colors, radius, spacing, typography } from "../theme";
 
 interface ConfirmModalProps {
   visible: boolean;
@@ -25,6 +25,8 @@ export function ConfirmModal({
   onConfirm,
   onCancel,
 }: ConfirmModalProps) {
+  const styles = useStyles();
+
   return (
     <Modal
       visible={visible}
@@ -71,35 +73,37 @@ export function ConfirmModal({
   );
 }
 
-const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    justifyContent: "center",
-    padding: spacing.xl,
-    backgroundColor: "rgba(31, 20, 41, 0.45)",
-  },
-  dialog: {
-    backgroundColor: colors.neutral.surface,
-    borderWidth: 1,
-    borderColor: colors.neutral.border,
-    borderRadius: radius.lg,
-    padding: spacing.xl,
-  },
-  title: {
-    ...typography.heading,
-    color: colors.neutral.textPrimary,
-    marginBottom: spacing.sm,
-  },
-  message: {
-    ...typography.body,
-    color: colors.neutral.textSecondary,
-    marginBottom: spacing.xl,
-  },
-  actions: {
-    flexDirection: "row",
-    gap: spacing.md,
-  },
-  action: {
-    flex: 1,
-  },
-});
+const useStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
+    backdrop: {
+      flex: 1,
+      justifyContent: "center",
+      padding: spacing.xl,
+      backgroundColor: "rgba(31, 20, 41, 0.45)",
+    },
+    dialog: {
+      backgroundColor: colors.neutral.surface,
+      borderWidth: 1,
+      borderColor: colors.neutral.border,
+      borderRadius: radius.lg,
+      padding: spacing.xl,
+    },
+    title: {
+      ...typography.heading,
+      color: colors.neutral.textPrimary,
+      marginBottom: spacing.sm,
+    },
+    message: {
+      ...typography.body,
+      color: colors.neutral.textSecondary,
+      marginBottom: spacing.xl,
+    },
+    actions: {
+      flexDirection: "row",
+      gap: spacing.md,
+    },
+    action: {
+      flex: 1,
+    },
+  }),
+);

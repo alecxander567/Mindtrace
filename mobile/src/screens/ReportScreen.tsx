@@ -19,7 +19,7 @@ import { Screen } from "../components/Screen";
 import { useAuth } from "../features/auth/useAuth";
 import { useAlert } from "../features/alerts/useAlert";
 import type { PeopleStackParamList } from "../navigation/types";
-import { colors, radius, spacing, typography } from "../theme";
+import { createThemedStyles, radius, spacing, typography, useTheme } from "../theme";
 import type { AnalysisReport } from "../types/domain";
 import { CATEGORY_LABELS, POLARITY_LABELS } from "../types/domain";
 import { formatShortDate } from "../utils/date";
@@ -30,6 +30,8 @@ export function ReportScreen({ route, navigation }: Props) {
   const { interactionId } = route.params;
   const { withAuth } = useAuth();
   const { runWithFeedback } = useAlert();
+  const { colors } = useTheme();
+  const styles = useStyles();
 
   const [report, setReport] = useState<AnalysisReport | null>(null);
   const [missing, setMissing] = useState(false);
@@ -239,6 +241,8 @@ export function ReportScreen({ route, navigation }: Props) {
 }
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
+  const styles = useStyles();
+
   return (
     <View style={styles.section}>
       <Text style={styles.sectionTitle}>{title}</Text>
@@ -248,6 +252,8 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 function Fact({ label, value }: { label: string; value: string }) {
+  const styles = useStyles();
+
   return (
     <View style={styles.fact}>
       <Text style={styles.factValue}>{value}</Text>
@@ -264,6 +270,8 @@ function BulletSection({  title,
   items: string[];
   emptyText?: string;
 }) {
+  const styles = useStyles();
+
   return (
     <Section title={title}>
       {items.length === 0 ? (
@@ -279,7 +287,8 @@ function BulletSection({  title,
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
   title: {
     ...typography.title,
     color: colors.neutral.textPrimary,
@@ -391,4 +400,5 @@ const styles = StyleSheet.create({
     color: colors.neutral.textMuted,
     marginBottom: spacing.lg,
   },
-});
+  }),
+);

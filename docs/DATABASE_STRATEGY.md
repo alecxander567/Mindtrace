@@ -136,9 +136,10 @@ mysql://mindtrace:change-me@localhost:3306/mindtrace_dev
   their private records.
 - Pattern counts are derived. Recalculate them in a transaction when source
   observations change.
-- Soft delete only where the product needs recovery (`users.deleted_at`).
-  Profiles and interactions use hard delete after confirmation unless decided
-  otherwise in Phase 4.
+- Account deletion (`DELETE /account`) is a hard delete: foreign-key cascades
+  remove profiles, interactions, questions, answers, observations, reports,
+  patterns, and refresh tokens. `users.deleted_at` remains reserved for a
+  future recoverable soft-delete workflow; login already rejects deleted users.
 
 ## 9. Backups and retention
 

@@ -19,6 +19,11 @@ export type PatternFrequencyLabel =
   | "occasional"
   | "frequent"
   | "recurring_across_contexts";
+export type PatternTrend =
+  | "increasing"
+  | "decreasing"
+  | "unchanged"
+  | "insufficient_data";
 export type ReadingKind = "emotion" | "intent" | "motive";
 export type EvidenceStrength = "weak" | "moderate" | "strong";
 
@@ -58,6 +63,13 @@ export const FREQUENCY_LABELS: Record<PatternFrequencyLabel, string> = {
   occasional: "Occasional",
   frequent: "Frequent",
   recurring_across_contexts: "Recurring across contexts",
+};
+
+export const TREND_LABELS: Record<PatternTrend, string> = {
+  increasing: "Increasing",
+  decreasing: "Decreasing",
+  unchanged: "Steady",
+  insufficient_data: "Not enough data",
 };
 
 export const CHANNEL_LABELS: Record<InteractionChannel, string> = {
@@ -180,6 +192,13 @@ export interface AnalysisReport {
   isStale: boolean;
   content: AnalysisReportContent;
   facts?: ReportFacts;
+  evidence?: {
+    id: string;
+    description: string;
+    category: BehaviorCategory;
+    polarity: BehaviorPolarity;
+    sourceType: ObservationSourceType;
+  }[];
 }
 
 export interface AnalyzeInteractionResult {
@@ -197,8 +216,21 @@ export interface BehaviorPattern {
   firstObservedAt: string;
   lastObservedAt: string;
   updatedAt: string;
+  trend?: PatternTrend;
+  changeSummary?: string;
   occurrences: {
     id: string;
     behaviorObservation: BehaviorObservation;
   }[];
+}
+
+export interface TimelineReportMeta {
+  id: string;
+  reportVersion: number;
+  generatedAt: string;
+}
+
+export interface TimelineEntry extends Interaction {
+  observations: BehaviorObservation[];
+  reports: TimelineReportMeta[];
 }

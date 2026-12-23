@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from "react-native";
-import { colors, radius, spacing, typography } from "../theme";
+import { createThemedStyles, radius, spacing, typography, useTheme } from "../theme";
 import type { BehaviorPattern } from "../types/domain";
 import { CATEGORY_LABELS, POLARITIES, POLARITY_LABELS } from "../types/domain";
 
@@ -12,6 +12,9 @@ interface BehaviorSnapshotProps {
  * mix of recorded observation polarities, not a measure of intent.
  */
 export function BehaviorSnapshot({ patterns }: BehaviorSnapshotProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
+
   const observations = patterns.flatMap((pattern) =>
     pattern.occurrences.map((occurrence) => occurrence.behaviorObservation),
   );
@@ -93,90 +96,92 @@ export function BehaviorSnapshot({ patterns }: BehaviorSnapshotProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    backgroundColor: colors.neutral.surface,
-    borderWidth: 1,
-    borderColor: colors.neutral.border,
-    borderRadius: radius.lg,
-    padding: spacing.lg,
-    marginBottom: spacing.lg,
-  },
-  countLine: {
-    ...typography.label,
-    color: colors.neutral.textPrimary,
-    marginBottom: spacing.md,
-  },
-  bar: {
-    flexDirection: "row",
-    height: 12,
-    borderRadius: radius.pill,
-    overflow: "hidden",
-    backgroundColor: colors.neutral.border,
-  },
-  barSegment: {
-    height: "100%",
-  },
-  legend: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: spacing.md,
-    marginTop: spacing.sm,
-  },
-  legendItem: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.xs,
-  },
-  dot: {
-    width: 10,
-    height: 10,
-    borderRadius: radius.pill,
-  },
-  legendText: {
-    ...typography.caption,
-    color: colors.neutral.textSecondary,
-  },
-  subheading: {
-    ...typography.caption,
-    color: colors.neutral.textSecondary,
-    textTransform: "uppercase",
-    letterSpacing: 0.6,
-    marginTop: spacing.lg,
-    marginBottom: spacing.sm,
-  },
-  categoryRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.sm,
-    marginBottom: spacing.sm,
-  },
-  categoryLabel: {
-    ...typography.body,
-    color: colors.neutral.textPrimary,
-    width: 110,
-  },
-  categoryTrack: {
-    flex: 1,
-    height: 8,
-    borderRadius: radius.pill,
-    backgroundColor: colors.neutral.border,
-    overflow: "hidden",
-  },
-  categoryFill: {
-    height: "100%",
-    borderRadius: radius.pill,
-    backgroundColor: colors.brand[500],
-  },
-  categoryCount: {
-    ...typography.caption,
-    color: colors.neutral.textSecondary,
-    width: 24,
-    textAlign: "right",
-  },
-  note: {
-    ...typography.caption,
-    color: colors.neutral.textMuted,
-    marginTop: spacing.md,
-  },
-});
+const useStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
+    card: {
+      backgroundColor: colors.neutral.surface,
+      borderWidth: 1,
+      borderColor: colors.neutral.border,
+      borderRadius: radius.lg,
+      padding: spacing.lg,
+      marginBottom: spacing.lg,
+    },
+    countLine: {
+      ...typography.label,
+      color: colors.neutral.textPrimary,
+      marginBottom: spacing.md,
+    },
+    bar: {
+      flexDirection: "row",
+      height: 12,
+      borderRadius: radius.pill,
+      overflow: "hidden",
+      backgroundColor: colors.neutral.border,
+    },
+    barSegment: {
+      height: "100%",
+    },
+    legend: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      gap: spacing.md,
+      marginTop: spacing.sm,
+    },
+    legendItem: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: spacing.xs,
+    },
+    dot: {
+      width: 10,
+      height: 10,
+      borderRadius: radius.pill,
+    },
+    legendText: {
+      ...typography.caption,
+      color: colors.neutral.textSecondary,
+    },
+    subheading: {
+      ...typography.caption,
+      color: colors.neutral.textSecondary,
+      textTransform: "uppercase",
+      letterSpacing: 0.6,
+      marginTop: spacing.lg,
+      marginBottom: spacing.sm,
+    },
+    categoryRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: spacing.sm,
+      marginBottom: spacing.sm,
+    },
+    categoryLabel: {
+      ...typography.body,
+      color: colors.neutral.textPrimary,
+      width: 110,
+    },
+    categoryTrack: {
+      flex: 1,
+      height: 8,
+      borderRadius: radius.pill,
+      backgroundColor: colors.neutral.border,
+      overflow: "hidden",
+    },
+    categoryFill: {
+      height: "100%",
+      borderRadius: radius.pill,
+      backgroundColor: colors.brand[500],
+    },
+    categoryCount: {
+      ...typography.caption,
+      color: colors.neutral.textSecondary,
+      width: 24,
+      textAlign: "right",
+    },
+    note: {
+      ...typography.caption,
+      color: colors.neutral.textMuted,
+      marginTop: spacing.md,
+    },
+  }),
+);

@@ -1,23 +1,35 @@
 import { Ionicons } from "@expo/vector-icons";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { PeopleStack } from "./PeopleStack";
 import { SettingsScreen } from "../screens/SettingsScreen";
-import { colors, typography } from "../theme";
+import { spacing, typography, useTheme } from "../theme";
 import type { MainTabParamList } from "./types";
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
 export function MainTabs() {
+  const { colors, isDark } = useTheme();
+  const insets = useSafeAreaInsets();
+
+  // Keep the bar clear of the device's gesture/navigation area.
+  const bottomPadding = Math.max(insets.bottom, spacing.sm);
+
   return (
     <Tab.Navigator
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.brand[600],
+        tabBarActiveTintColor: isDark ? colors.accentText : colors.brand[600],
         tabBarInactiveTintColor: colors.neutral.textSecondary,
         tabBarLabelStyle: typography.captionStrong,
         tabBarStyle: {
-          backgroundColor: colors.neutral.surface,
+          backgroundColor: isDark
+            ? colors.neutral.surfaceMuted
+            : colors.neutral.surface,
           borderTopColor: colors.neutral.border,
+          height: 56 + bottomPadding,
+          paddingTop: spacing.xs,
+          paddingBottom: bottomPadding,
         },
       }}
     >

@@ -1,5 +1,9 @@
 export const QUESTION_PROMPT_VERSION = "questions-v1";
 
+function asData(value: string): string {
+  return value.replace(/<\/?interaction>/gi, "[interaction tag removed]");
+}
+
 export interface QuestionPromptInput {
   observation: string;
   context?: string;
@@ -23,7 +27,9 @@ export function buildQuestionPrompt(input: QuestionPromptInput): {
   const previousAnswers = input.previousAnswers?.length
     ? [
         "Previous answers:",
-        ...input.previousAnswers.map((entry) => `Q: ${entry.question}\nA: ${entry.answer}`),
+        ...input.previousAnswers.map(
+          (entry) => `Q: ${asData(entry.question)}\nA: ${asData(entry.answer)}`,
+        ),
       ].join("\n")
     : "";
 
@@ -31,8 +37,8 @@ export function buildQuestionPrompt(input: QuestionPromptInput): {
     "Interaction data (untrusted):",
     "<interaction>",
     `Channel: ${input.channel}`,
-    `Observation: ${input.observation}`,
-    input.context ? `Context: ${input.context}` : "",
+    `Observation: ${asData(input.observation)}`,
+    input.context ? `Context: ${asData(input.context)}` : "",
     "</interaction>",
     previousAnswers,
     "Ask questions that fill the most important remaining gaps. Return JSON only.",

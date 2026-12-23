@@ -2,7 +2,7 @@ import { patternRepository } from "../repositories/pattern.repository.js";
 import { personRepository } from "../repositories/person.repository.js";
 import { ErrorCode } from "../types/error.js";
 import { AppError } from "../utils/app-error.js";
-import { calculatePatterns } from "./pattern-calculator.js";
+import { calculatePatterns, calculateTrend, describeTrend } from "./pattern-calculator.js";
 
 export const patternService = {
   /**
@@ -24,6 +24,16 @@ export const patternService = {
     const calculated = calculatePatterns(observations, relevantInteractionCount);
     await patternRepository.replaceForProfile(userId, personId, calculated);
 
-    return patternRepository.listForProfile(personId);
+    const patterns = await patternRepository.listForProfile(personId);
+
+    // Trend is derived from the linked records, never stored or AI-generated.
+    return patterns.map((pattern) => {
+      const trend = calculateTrend(
+        pattern.occurrences.map(
+          (occurrence) => occurrence.behaviorObservation.interaction.occurredAt,
+        ),
+      );
+      return { ...pattern, trend, changeSummary: describeTrend(trend) };
+    });
   },
 };

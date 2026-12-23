@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text } from "react-native";
-import { colors, radius, spacing, typography } from "../theme";
+import { createThemedStyles, radius, spacing, typography } from "../theme";
 
 interface ChipButtonProps {
   label: string;
@@ -8,6 +8,8 @@ interface ChipButtonProps {
 }
 
 export function ChipButton({ label, onPress, disabled = false }: ChipButtonProps) {
+  const styles = useStyles();
+
   return (
     <Pressable
       accessibilityRole="button"
@@ -25,22 +27,24 @@ export function ChipButton({ label, onPress, disabled = false }: ChipButtonProps
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    alignSelf: "flex-start",
-    backgroundColor: colors.brand[100],
-    borderRadius: radius.pill,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-  },
-  pressed: {
-    opacity: 0.8,
-  },
-  disabled: {
-    opacity: 0.5,
-  },
-  label: {
-    ...typography.label,
-    color: colors.brand[800],
-  },
-});
+const useStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
+    container: {
+      alignSelf: "flex-start",
+      backgroundColor: colors.brand[200],
+      borderRadius: radius.pill,
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.sm,
+    },
+    pressed: {
+      opacity: 0.8,
+    },
+    disabled: {
+      opacity: 0.5,
+    },
+    label: {
+      ...typography.label,
+      color: colors.brand[800],
+    },
+  }),
+);

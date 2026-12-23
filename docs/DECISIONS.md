@@ -9,7 +9,7 @@ Confirmed through Phase 7 unless marked open.
 | 1  | Single monorepo: `backend/`, `mobile/`, `docs/`                 | One history and shared documentation; mobile and backend remain separate packages.          |
 | 2  | npm as the package manager                                     | Matches the README and Node LTS. No workspace tooling, to avoid Expo hoisting issues.        |
 | 3  | ESLint for linting; no Prettier                                 | User preference. Formatting follows `.editorconfig` and review.                             |
-| 4  | Vitest for backend tests, jest-expo for mobile                   | Fast TypeScript-native backend tests; Expo's preset for mobile (added in Phase 9).           |
+| 4  | Vitest for backend tests; mobile uses TypeScript checks for now | Fast TypeScript-native backend tests. jest-expo is not configured yet, so mobile changes are verified with `tsc --noEmit`. |
 | 5  | JWT access token plus rotating refresh token                    | Stateless access, revocable refresh sessions.                                                |
 | 6  | AI adapter-first; vendor decided later                          | Keeps the provider replaceable and lets tests use a mock provider.                           |
 | 7  | Local MySQL `mindtrace_dev`; Neon PostgreSQL in production       | Per the architecture.                                                                       |
@@ -40,6 +40,10 @@ Confirmed through Phase 7 unless marked open.
 | 32 | Report facts are computed by the backend, not the model          | Counts of questions answered, observations, reviewed observations, and narrative presence are derived from records and returned beside the report so fact and inference are visibly separate. |
 | 33 | Every action runs behind a blocking loading modal, then an alert | `runWithFeedback` in the alert provider guarantees a spinner before a success/error outcome; buttons no longer carry their own loading state. |
 | 34 | Behavior evaluation is AI-first                                | The interaction detail no longer asks the user to pre-evaluate observations before analysis, and the mobile observation-review screen was removed so users do not pick categories or polarity. The AI extracts and classifies behavior during analysis; results appear in the report graph and person-card summary. |
+| 35 | Timeline is per person, chronological, filtered, and paginated | `GET /people/:personId/timeline` supports date range, channel, status, and behavior category filters and returns linked observations plus current report metadata. |
+| 36 | Pattern trend is derived from occurrence spacing                 | The backend compares gaps between occurrences in the earlier and later halves of the recorded period (increasing / decreasing / unchanged / insufficient data). It is descriptive and never AI-generated. |
+| 37 | Reports expose an evidence array                                | Each report response lists the persisted observation records (IDs, category, polarity, source) it was built from, so conclusions stay traceable to source records. |
+| 38 | Account deletion is a hard delete with cascade                  | `DELETE /account` removes the user and every private record and session. Authentication now also checks that the account still exists, so an unexpired access token cannot be used after deletion. Export excludes password hashes and refresh tokens. |
 
 ## Open
 

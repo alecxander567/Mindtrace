@@ -16,7 +16,7 @@ import { Screen } from "../components/Screen";
 import { useAuth } from "../features/auth/useAuth";
 import { useAlert } from "../features/alerts/useAlert";
 import type { PeopleStackParamList } from "../navigation/types";
-import { colors, radius, spacing, typography } from "../theme";
+import { createThemedStyles, radius, spacing, typography } from "../theme";
 import type { Interaction, PersonProfile, BehaviorPattern } from "../types/domain";
 import { CHANNEL_LABELS } from "../types/domain";
 import { formatShortDate } from "../utils/date";
@@ -29,6 +29,7 @@ export function PersonDetailScreen({ route, navigation }: Props) {
   const { personId } = route.params;
   const { withAuth } = useAuth();
   const { runWithFeedback } = useAlert();
+  const styles = useStyles();
 
   const [person, setPerson] = useState<PersonProfile | null>(null);
   const [interactions, setInteractions] = useState<Interaction[]>([]);
@@ -158,6 +159,16 @@ export function PersonDetailScreen({ route, navigation }: Props) {
               variant="secondary"
               onPress={() => navigation.navigate("Patterns", { personId })}
             />
+            <Button
+              label="View timeline"
+              variant="secondary"
+              onPress={() =>
+                navigation.navigate("Timeline", {
+                  personId,
+                  displayName: person.displayName,
+                })
+              }
+            />
           </View>
 
           <Text style={styles.sectionTitle}>Interactions</Text>
@@ -220,7 +231,8 @@ export function PersonDetailScreen({ route, navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
   headerRow: {
     flexDirection: "row",
     alignItems: "flex-start",
@@ -300,4 +312,5 @@ const styles = StyleSheet.create({
     marginTop: spacing.xl,
     gap: spacing.md,
   },
-});
+  }),
+);

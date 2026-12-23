@@ -12,13 +12,15 @@ import { LoadingState } from "../components/LoadingState";
 import { Screen } from "../components/Screen";
 import { useAuth } from "../features/auth/useAuth";
 import type { PeopleStackParamList } from "../navigation/types";
-import { colors, radius, spacing, typography } from "../theme";
+import { createThemedStyles, radius, spacing, typography, useTheme } from "../theme";
 import type { PersonProfile } from "../types/domain";
 
 type Props = NativeStackScreenProps<PeopleStackParamList, "PeopleList">;
 
 export function PeopleListScreen({ navigation }: Props) {
   const { withAuth } = useAuth();
+  const { colors } = useTheme();
+  const styles = useStyles();
   const [people, setPeople] = useState<PersonProfile[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -98,6 +100,7 @@ export function PeopleListScreen({ navigation }: Props) {
           renderItem={({ item }) => (
             <Pressable
               accessibilityRole="button"
+              accessibilityLabel={`Open ${item.displayName}`}
               onPress={() => navigation.navigate("PersonDetail", { personId: item.id })}
               style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
             >
@@ -125,7 +128,8 @@ export function PeopleListScreen({ navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
   header: {
     flexDirection: "row",
     alignItems: "flex-start",
@@ -186,4 +190,5 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs,
     textTransform: "capitalize",
   },
-});
+  }),
+);

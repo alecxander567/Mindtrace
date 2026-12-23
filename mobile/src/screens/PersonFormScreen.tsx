@@ -11,7 +11,7 @@ import { TextField } from "../components/TextField";
 import { useAuth } from "../features/auth/useAuth";
 import { useAlert } from "../features/alerts/useAlert";
 import type { PeopleStackParamList } from "../navigation/types";
-import { colors, spacing, typography } from "../theme";
+import { createThemedStyles, spacing, typography } from "../theme";
 
 type Props = NativeStackScreenProps<PeopleStackParamList, "PersonForm">;
 
@@ -19,6 +19,7 @@ export function PersonFormScreen({ route, navigation }: Props) {
   const personId = route.params.personId;
   const { withAuth } = useAuth();
   const { runWithFeedback } = useAlert();
+  const styles = useStyles();
 
   const [displayName, setDisplayName] = useState("");
   const [relationshipType, setRelationshipType] = useState("");
@@ -147,19 +148,21 @@ export function PersonFormScreen({ route, navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  title: {
-    ...typography.title,
-    color: colors.neutral.textPrimary,
-    marginBottom: spacing.xs,
-  },
-  subtitle: {
-    ...typography.body,
-    color: colors.neutral.textSecondary,
-    marginBottom: spacing.xl,
-  },
-  multiline: {
-    minHeight: 104,
-    textAlignVertical: "top",
-  },
-});
+const useStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
+    title: {
+      ...typography.title,
+      color: colors.neutral.textPrimary,
+      marginBottom: spacing.xs,
+    },
+    subtitle: {
+      ...typography.body,
+      color: colors.neutral.textSecondary,
+      marginBottom: spacing.xl,
+    },
+    multiline: {
+      minHeight: 104,
+      textAlignVertical: "top",
+    },
+  }),
+);

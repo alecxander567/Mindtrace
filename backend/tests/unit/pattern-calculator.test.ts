@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   calculateFrequencyLabel,
   calculatePatterns,
+  calculateTrend,
+  describeTrend,
 } from "../../src/services/pattern-calculator.js";
 import type { PatternSourceObservation } from "../../src/services/pattern-calculator.js";
 
@@ -76,5 +78,35 @@ describe("calculatePatterns", () => {
     );
 
     expect(patterns[0]!.summary).toContain("1 observation in this category described something different");
+  });
+});
+
+describe("calculateTrend", () => {
+  const day = 24 * 60 * 60 * 1000;
+  const start = new Date("2026-01-01T00:00:00.000Z").getTime();
+  const at = (days: number): Date => new Date(start + days * day);
+
+  it("needs at least three occurrences", () => {
+    expect(calculateTrend([])).toBe("insufficient_data");
+    expect(calculateTrend([at(0), at(1)])).toBe("insufficient_data");
+  });
+
+  it("detects closer recent spacing as increasing", () => {
+    expect(calculateTrend([at(0), at(20), at(21)])).toBe("increasing");
+  });
+
+  it("detects wider recent spacing as decreasing", () => {
+    expect(calculateTrend([at(0), at(1), at(20)])).toBe("decreasing");
+  });
+
+  it("keeps even spacing unchanged", () => {
+    expect(calculateTrend([at(0), at(10), at(20)])).toBe("unchanged");
+  });
+
+  it("describes every trend in plain language", () => {
+    expect(describeTrend("increasing")).toContain("more often");
+    expect(describeTrend("decreasing")).toContain("less often");
+    expect(describeTrend("unchanged")).toContain("similar rate");
+    expect(describeTrend("insufficient_data")).toContain("Not enough");
   });
 });

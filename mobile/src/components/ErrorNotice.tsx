@@ -1,7 +1,9 @@
 import { StyleSheet, Text, View } from "react-native";
-import { colors, radius, spacing, typography } from "../theme";
+import { createThemedStyles, radius, spacing, typography } from "../theme";
 
 export function ErrorNotice({ message }: { message: string }) {
+  const styles = useStyles();
+
   return (
     <View accessibilityRole="alert" style={styles.container}>
       <Text style={styles.text}>{message}</Text>
@@ -9,17 +11,19 @@ export function ErrorNotice({ message }: { message: string }) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    borderWidth: 1,
-    borderColor: colors.semantic.danger,
-    backgroundColor: colors.neutral.surface,
-    borderRadius: radius.md,
-    padding: spacing.md,
-    marginBottom: spacing.lg,
-  },
-  text: {
-    ...typography.body,
-    color: colors.semantic.danger,
-  },
-});
+const useStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
+    container: {
+      borderWidth: 1,
+      borderColor: colors.semantic.danger,
+      backgroundColor: colors.neutral.surface,
+      borderRadius: radius.md,
+      padding: spacing.md,
+      marginBottom: spacing.lg,
+    },
+    text: {
+      ...typography.body,
+      color: colors.semantic.danger,
+    },
+  }),
+);

@@ -7,12 +7,15 @@ import { PersonDetailScreen } from "../screens/PersonDetailScreen";
 import { PersonFormScreen } from "../screens/PersonFormScreen";
 import { QuestionsScreen } from "../screens/QuestionsScreen";
 import { ReportScreen } from "../screens/ReportScreen";
-import { colors } from "../theme";
+import { TimelineScreen } from "../screens/TimelineScreen";
+import { useTheme } from "../theme";
 import type { PeopleStackParamList } from "./types";
 
 const Stack = createNativeStackNavigator<PeopleStackParamList>();
 
 export function PeopleStack() {
+  const { colors } = useTheme();
+
   return (
     <Stack.Navigator
       screenOptions={{
@@ -27,6 +30,7 @@ export function PeopleStack() {
       <Stack.Screen name="InteractionDetail" component={InteractionDetailScreen} />
       <Stack.Screen name="Questions" component={QuestionsScreen} />
       <Stack.Screen name="Report" component={ReportScreen} />
+      <Stack.Screen name="Timeline" component={TimelineScreen} />
       <Stack.Screen name="Patterns" component={PatternsScreen} />
     </Stack.Navigator>
   );

@@ -3,7 +3,7 @@ import type { DateTimePickerEvent } from "@react-native-community/datetimepicker
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
-import { colors, radius, spacing, typography } from "../theme";
+import { createThemedStyles, radius, spacing, typography, useTheme } from "../theme";
 import { formatDateLabel, formatTimeLabel } from "../utils/date";
 import { Button } from "./Button";
 
@@ -21,6 +21,8 @@ interface DateTimeFieldProps {
  * The library ships inside Expo Go, so no development build is required.
  */
 export function DateTimeField({ label, value, onChange, error }: DateTimeFieldProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const [mode, setMode] = useState<PickerMode | null>(null);
 
   function handleChange(event: DateTimePickerEvent, selected?: Date): void {
@@ -91,51 +93,53 @@ export function DateTimeField({ label, value, onChange, error }: DateTimeFieldPr
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    marginBottom: spacing.lg,
-  },
-  label: {
-    ...typography.label,
-    color: colors.neutral.textSecondary,
-    marginBottom: spacing.xs,
-  },
-  row: {
-    flexDirection: "row",
-    gap: spacing.sm,
-  },
-  field: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: spacing.sm,
-    minHeight: 48,
-    backgroundColor: colors.neutral.surface,
-    borderWidth: 1,
-    borderColor: colors.neutral.border,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.md,
-  },
-  dateField: {
-    flex: 2,
-  },
-  timeField: {
-    flex: 1,
-  },
-  fieldError: {
-    borderColor: colors.semantic.danger,
-  },
-  value: {
-    ...typography.body,
-    color: colors.neutral.textPrimary,
-  },
-  error: {
-    ...typography.caption,
-    color: colors.semantic.danger,
-    marginTop: spacing.xs,
-  },
-  picker: {
-    marginTop: spacing.md,
-  },
-});
+const useStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
+    container: {
+      marginBottom: spacing.lg,
+    },
+    label: {
+      ...typography.label,
+      color: colors.neutral.textSecondary,
+      marginBottom: spacing.xs,
+    },
+    row: {
+      flexDirection: "row",
+      gap: spacing.sm,
+    },
+    field: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: spacing.sm,
+      minHeight: 48,
+      backgroundColor: colors.neutral.surface,
+      borderWidth: 1,
+      borderColor: colors.neutral.border,
+      borderRadius: radius.md,
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.md,
+    },
+    dateField: {
+      flex: 2,
+    },
+    timeField: {
+      flex: 1,
+    },
+    fieldError: {
+      borderColor: colors.semantic.danger,
+    },
+    value: {
+      ...typography.body,
+      color: colors.neutral.textPrimary,
+    },
+    error: {
+      ...typography.caption,
+      color: colors.semantic.danger,
+      marginTop: spacing.xs,
+    },
+    picker: {
+      marginTop: spacing.md,
+    },
+  }),
+);

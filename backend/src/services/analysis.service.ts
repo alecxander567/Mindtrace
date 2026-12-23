@@ -53,6 +53,14 @@ function toReportResponse(report: ReportRow, interaction: OwnedInteraction) {
     isCurrent: report.isCurrent,
     isStale: isReportStale(interaction, report),
     content: report.reportJson as unknown as AnalysisReportContent,
+    // Source records this report was built from, so conclusions stay traceable.
+    evidence: interaction.observations.map((observation) => ({
+      id: observation.id,
+      description: observation.description,
+      category: observation.category,
+      polarity: observation.polarity,
+      sourceType: observation.sourceType,
+    })),
     // Deterministic facts, computed from records rather than by the model.
     facts: {
       channel: interaction.interactionChannel,

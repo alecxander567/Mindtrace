@@ -14,6 +14,7 @@ export type PeopleStackParamList = {
   InteractionDetail: { interactionId: string };
   Questions: { interactionId: string };
   Report: { interactionId: string };
+  Timeline: { personId: string; displayName?: string };
   Patterns: { personId: string };
 };
 

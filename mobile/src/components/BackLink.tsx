@@ -1,7 +1,9 @@
 import { Pressable, StyleSheet, Text } from "react-native";
-import { colors, spacing, typography } from "../theme";
+import { createThemedStyles, spacing, typography } from "../theme";
 
 export function BackLink({ onPress }: { onPress: () => void }) {
+  const styles = useStyles();
+
   return (
     <Pressable
       accessibilityRole="button"
@@ -14,14 +16,16 @@ export function BackLink({ onPress }: { onPress: () => void }) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    alignSelf: "flex-start",
-    marginBottom: spacing.lg,
-  },
-  text: {
-    ...typography.label,
-    color: colors.brand[700],
-    paddingVertical: spacing.xs,
-  },
-});
+const useStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
+    container: {
+      alignSelf: "flex-start",
+      marginBottom: spacing.lg,
+    },
+    text: {
+      ...typography.label,
+      color: colors.accentText,
+      paddingVertical: spacing.xs,
+    },
+  }),
+);

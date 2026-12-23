@@ -4,11 +4,13 @@ import { Button } from "../components/Button";
 import { Logo } from "../components/Logo";
 import { Screen } from "../components/Screen";
 import type { AuthStackParamList } from "../navigation/types";
-import { colors, radius, spacing, typography } from "../theme";
+import { createThemedStyles, radius, spacing, typography } from "../theme";
 
 type Props = NativeStackScreenProps<AuthStackParamList, "Onboarding">;
 
 export function OnboardingScreen({ navigation }: Props) {
+  const styles = useStyles();
+
   return (
     <Screen scroll>
       <View style={styles.hero}>
@@ -54,6 +56,8 @@ export function OnboardingScreen({ navigation }: Props) {
 }
 
 function Point({ text }: { text: string }) {
+  const styles = useStyles();
+
   return (
     <View style={styles.point}>
       <View style={styles.dot} />
@@ -62,75 +66,78 @@ function Point({ text }: { text: string }) {
   );
 }
 
-const styles = StyleSheet.create({
-  hero: {
-    marginBottom: spacing.xl,
-  },
-  logo: {
-    marginBottom: spacing.md,
-  },  brand: {
-    ...typography.display,
-    color: colors.brand[800],
-  },
-  brandLight: {
-    color: "#C8B6FF",
-  },
-  tagline: {
-    ...typography.body,
-    color: colors.neutral.textSecondary,
-    marginTop: spacing.xs,
-  },
-  title: {
-    ...typography.title,
-    color: colors.neutral.textPrimary,
-    marginBottom: spacing.sm,
-  },
-  body: {
-    ...typography.body,
-    color: colors.neutral.textSecondary,
-    marginBottom: spacing.xl,
-  },
-  points: {
-    gap: spacing.md,
-    marginBottom: spacing.xl,
-  },
-  point: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.sm,
-  },
-  dot: {
-    width: 8,
-    height: 8,
-    borderRadius: radius.pill,
-    backgroundColor: colors.brand[500],
-  },
-  pointText: {
-    ...typography.body,
-    color: colors.neutral.textPrimary,
-    flex: 1,
-  },
-  disclaimer: {
-    backgroundColor: colors.brand[50],
-    borderWidth: 1,
-    borderColor: colors.brand[200],
-    borderRadius: radius.lg,
-    padding: spacing.lg,
-    marginBottom: spacing.xl,
-  },
-  disclaimerTitle: {
-    ...typography.label,
-    color: colors.brand[800],
-    marginBottom: spacing.xs,
-  },
-  disclaimerText: {
-    ...typography.body,
-    fontSize: 14,
-    lineHeight: 21,
-    color: colors.neutral.textSecondary,
-  },
-  actions: {
-    gap: spacing.md,
-    marginTop: spacing.sm,
-  },
-});
+const useStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
+    hero: {
+      marginBottom: spacing.xl,
+    },
+    logo: {
+      marginBottom: spacing.md,
+    },
+    brand: {
+      ...typography.display,
+      color: colors.accentText,
+    },
+    brandLight: {
+      color: "#C8B6FF",
+    },
+    tagline: {
+      ...typography.body,
+      color: colors.neutral.textSecondary,
+      marginTop: spacing.xs,
+    },
+    title: {
+      ...typography.title,
+      color: colors.neutral.textPrimary,
+      marginBottom: spacing.sm,
+    },
+    body: {
+      ...typography.body,
+      color: colors.neutral.textSecondary,
+      marginBottom: spacing.xl,
+    },
+    points: {
+      gap: spacing.md,
+      marginBottom: spacing.xl,
+    },
+    point: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: spacing.sm,
+    },
+    dot: {
+      width: 8,
+      height: 8,
+      borderRadius: radius.pill,
+      backgroundColor: colors.brand[500],
+    },
+    pointText: {
+      ...typography.body,
+      color: colors.neutral.textPrimary,
+      flex: 1,
+    },
+    disclaimer: {
+      backgroundColor: colors.neutral.surfaceMuted,
+      borderWidth: 1,
+      borderColor: colors.neutral.border,
+      borderRadius: radius.lg,
+      padding: spacing.lg,
+      marginBottom: spacing.xl,
+    },
+    disclaimerTitle: {
+      ...typography.label,
+      color: colors.neutral.textPrimary,
+      marginBottom: spacing.xs,
+    },
+    disclaimerText: {
+      ...typography.body,
+      fontSize: 14,
+      lineHeight: 21,
+      color: colors.neutral.textSecondary,
+    },
+    actions: {
+      gap: spacing.md,
+      marginTop: spacing.sm,
+    },
+  }),
+);

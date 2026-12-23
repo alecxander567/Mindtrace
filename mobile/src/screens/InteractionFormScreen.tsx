@@ -16,7 +16,7 @@ import { TextField } from "../components/TextField";
 import { useAuth } from "../features/auth/useAuth";
 import { useAlert } from "../features/alerts/useAlert";
 import type { PeopleStackParamList } from "../navigation/types";
-import { colors, radius, spacing, typography } from "../theme";
+import { createThemedStyles, radius, spacing, typography } from "../theme";
 import type { InteractionChannel } from "../types/domain";
 import { CHANNELS, CHANNEL_LABELS } from "../types/domain";
 
@@ -26,6 +26,7 @@ export function InteractionFormScreen({ route, navigation }: Props) {
   const { personId, interactionId } = route.params;
   const { withAuth } = useAuth();
   const { runWithFeedback } = useAlert();
+  const styles = useStyles();
 
   const [occurredAt, setOccurredAt] = useState(new Date());
   const [channel, setChannel] = useState<InteractionChannel>("in_person");
@@ -228,7 +229,8 @@ export function InteractionFormScreen({ route, navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
   title: {
     ...typography.title,
     color: colors.neutral.textPrimary,
@@ -273,4 +275,5 @@ const styles = StyleSheet.create({
     minHeight: 88,
     textAlignVertical: "top",
   },
-});
+  }),
+);

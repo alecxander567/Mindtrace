@@ -8,7 +8,7 @@ import { TextField } from "../components/TextField";
 import { useAlert } from "../features/alerts/useAlert";
 import { useAuth } from "../features/auth/useAuth";
 import type { AuthStackParamList } from "../navigation/types";
-import { colors, spacing, typography } from "../theme";
+import { createThemedStyles, spacing, typography } from "../theme";
 import { hasErrors, validateLogin } from "../utils/validation";
 import type { LoginErrors } from "../utils/validation";
 
@@ -17,6 +17,7 @@ type Props = NativeStackScreenProps<AuthStackParamList, "Login">;
 export function LoginScreen({ navigation }: Props) {
   const { login } = useAuth();
   const { runWithFeedback } = useAlert();
+  const styles = useStyles();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fieldErrors, setFieldErrors] = useState<LoginErrors>({});
@@ -77,15 +78,17 @@ export function LoginScreen({ navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  title: {
-    ...typography.title,
-    color: colors.neutral.textPrimary,
-    marginBottom: spacing.xs,
-  },
-  subtitle: {
-    ...typography.body,
-    color: colors.neutral.textSecondary,
-    marginBottom: spacing.xl,
-  },
-});
+const useStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
+    title: {
+      ...typography.title,
+      color: colors.neutral.textPrimary,
+      marginBottom: spacing.xs,
+    },
+    subtitle: {
+      ...typography.body,
+      color: colors.neutral.textSecondary,
+      marginBottom: spacing.xl,
+    },
+  }),
+);

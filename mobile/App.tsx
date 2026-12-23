@@ -9,6 +9,18 @@ import { LoadingState } from "./src/components/LoadingState";
 import { AlertProvider } from "./src/features/alerts/AlertContext";
 import { AuthProvider } from "./src/features/auth/AuthContext";
 import { RootNavigator } from "./src/navigation/RootNavigator";
+import { ThemeProvider, useTheme } from "./src/theme";
+
+function AppContent() {
+  const { isDark } = useTheme();
+
+  return (
+    <>
+      <StatusBar style={isDark ? "light" : "dark"} />
+      <RootNavigator />
+    </>
+  );
+}
 
 export default function App() {
   const [fontsLoaded, fontError] = useFonts({
@@ -20,16 +32,17 @@ export default function App() {
 
   return (
     <SafeAreaProvider>
-      {!fontsLoaded && !fontError ? (
-        <LoadingState message="Loading Mindtrace..." />
-      ) : (
-        <AuthProvider>
-          <AlertProvider>
-            <StatusBar style="dark" />
-            <RootNavigator />
-          </AlertProvider>
-        </AuthProvider>
-      )}
+      <ThemeProvider>
+        {!fontsLoaded && !fontError ? (
+          <LoadingState message="Loading Mindtrace..." />
+        ) : (
+          <AuthProvider>
+            <AlertProvider>
+              <AppContent />
+            </AlertProvider>
+          </AuthProvider>
+        )}
+      </ThemeProvider>
     </SafeAreaProvider>
   );
 }

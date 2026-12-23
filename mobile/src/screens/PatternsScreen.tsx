@@ -9,7 +9,7 @@ import { LoadingState } from "../components/LoadingState";
 import { Screen } from "../components/Screen";
 import { useAuth } from "../features/auth/useAuth";
 import type { PeopleStackParamList } from "../navigation/types";
-import { colors, radius, spacing, typography } from "../theme";
+import { createThemedStyles, radius, spacing, typography, useTheme } from "../theme";
 import type {
   BehaviorPattern,
   BehaviorPolarity,
@@ -19,6 +19,7 @@ import {
   CHANNEL_LABELS,
   FREQUENCY_LABELS,
   POLARITY_LABELS,
+  TREND_LABELS,
 } from "../types/domain";
 import { formatShortDate } from "../utils/date";
 
@@ -42,6 +43,8 @@ function dominantPolarity(pattern: BehaviorPattern): BehaviorPolarity {
 export function PatternsScreen({ route, navigation }: Props) {
   const { personId } = route.params;
   const { withAuth } = useAuth();
+  const { colors } = useTheme();
+  const styles = useStyles();
 
   const [patterns, setPatterns] = useState<BehaviorPattern[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -130,6 +133,17 @@ export function PatternsScreen({ route, navigation }: Props) {
 
             <Text style={styles.summary}>{pattern.summary}</Text>
 
+            {pattern.changeSummary ? (
+              <View style={styles.trendRow}>
+                <View style={styles.trendChip}>
+                  <Text style={styles.trendChipText}>
+                    {TREND_LABELS[pattern.trend ?? "insufficient_data"]}
+                  </Text>
+                </View>
+                <Text style={styles.trendText}>{pattern.changeSummary}</Text>
+              </View>
+            ) : null}
+
             {counterexamples.length > 0 ? (
               <View style={styles.counterBlock}>
                 <Text style={styles.counterTitle}>Different from the majority</Text>
@@ -171,7 +185,8 @@ export function PatternsScreen({ route, navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
   title: {
     ...typography.title,
     color: colors.neutral.textPrimary,
@@ -231,6 +246,28 @@ const styles = StyleSheet.create({
     color: colors.neutral.textSecondary,
     marginTop: spacing.sm,
   },
+  trendRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: spacing.sm,
+    marginTop: spacing.md,
+  },
+  trendChip: {
+    backgroundColor: colors.neutral.surfaceMuted,
+    borderRadius: radius.pill,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+  },
+  trendChipText: {
+    ...typography.caption,
+    color: colors.neutral.textPrimary,
+  },
+  trendText: {
+    ...typography.caption,
+    color: colors.neutral.textSecondary,
+    flex: 1,
+    marginTop: spacing.xs,
+  },
   counterBlock: {
     backgroundColor: colors.neutral.surfaceMuted,
     borderRadius: radius.md,
@@ -279,4 +316,5 @@ const styles = StyleSheet.create({
     ...typography.body,
     color: colors.neutral.textPrimary,
   },
-});
+  }),
+);

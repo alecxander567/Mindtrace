@@ -16,7 +16,7 @@ import { TextField } from "../components/TextField";
 import { useAlert } from "../features/alerts/useAlert";
 import { useAuth } from "../features/auth/useAuth";
 import type { PeopleStackParamList } from "../navigation/types";
-import { colors, radius, spacing, typography } from "../theme";
+import { createThemedStyles, radius, spacing, typography } from "../theme";
 import type { FollowUpQuestion } from "../types/domain";
 
 type Props = NativeStackScreenProps<PeopleStackParamList, "Questions">;
@@ -25,6 +25,7 @@ export function QuestionsScreen({ route, navigation }: Props) {
   const { interactionId } = route.params;
   const { withAuth } = useAuth();
   const { showAlert, runWithFeedback } = useAlert();
+  const styles = useStyles();
 
   const [questions, setQuestions] = useState<FollowUpQuestion[] | null>(null);
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -212,7 +213,8 @@ export function QuestionsScreen({ route, navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles((colors) =>
+  StyleSheet.create({
   title: {
     ...typography.title,
     color: colors.neutral.textPrimary,
@@ -276,4 +278,5 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     marginTop: spacing.sm,
   },
-});
+  }),
+);
