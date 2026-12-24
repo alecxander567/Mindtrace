@@ -663,6 +663,7 @@ Prefix: `/api/v1`
   PATCH    `/people/:personId`           Update profile
   DELETE   `/people/:personId`           Delete profile
   PATCH    `/people/:personId/archive`   Archive profile
+  PATCH    `/people/:personId/restore`   Restore archived profile to active
 
 ### Interactions
 

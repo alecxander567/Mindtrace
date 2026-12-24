@@ -20,5 +20,6 @@ export type PeopleStackParamList = {
 
 export type MainTabParamList = {
   People: NavigatorScreenParams<PeopleStackParamList> | undefined;
+  Archived: undefined;
   Settings: undefined;
 };

@@ -5,6 +5,7 @@ import {
   deletePerson,
   getPerson,
   listPeople,
+  restorePerson,
   updatePerson,
 } from "../controllers/person.controller.js";
 import { requireAuth } from "../middleware/auth.middleware.js";
@@ -32,5 +33,10 @@ personRouter.patch(
   "/:personId/archive",
   validate({ params: personIdParamsSchema }),
   archivePerson,
+);
+personRouter.patch(
+  "/:personId/restore",
+  validate({ params: personIdParamsSchema }),
+  restorePerson,
 );
 personRouter.delete("/:personId", validate({ params: personIdParamsSchema }), deletePerson);

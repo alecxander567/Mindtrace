@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { PeopleStack } from "./PeopleStack";
+import { ArchivedPeopleScreen } from "../screens/ArchivedPeopleScreen";
 import { SettingsScreen } from "../screens/SettingsScreen";
 import { spacing, typography, useTheme } from "../theme";
 import type { MainTabParamList } from "./types";
@@ -39,6 +40,15 @@ export function MainTabs() {
         options={{
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="people-outline" color={color} size={size} />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="Archived"
+        component={ArchivedPeopleScreen}
+        options={{
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="archive-outline" color={color} size={size} />
           ),
         }}
       />

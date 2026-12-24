@@ -1,7 +1,7 @@
 import request from "supertest";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { createApp } from "../../src/app.js";
-import { bearer, registerTestUser } from "../helpers/auth.js";
+import { bearer, createTestInteraction, createTestPerson, registerTestUser } from "../helpers/auth.js";
 import { prisma, resetDatabase } from "../helpers/db.js";
 
 interface PersonResponse {
@@ -69,6 +69,59 @@ describe("person profiles", () => {
 
     await api
       .get(`/api/v1/people/${personId}`)
+      .set("Authorization", bearer(user))
+      .expect(404);
+  });
+
+  it("filters archived people, restores records intact, and deletes permanently", async () => {
+    const user = await registerTestUser(app);
+    const other = await registerTestUser(app);
+    const person = await createTestPerson(app, user);
+    await createTestInteraction(app, user, person.id);
+
+    await api
+      .patch(`/api/v1/people/${person.id}/archive`)
+      .set("Authorization", bearer(user))
+      .expect(200);
+
+    const activeList = await api
+      .get("/api/v1/people?status=active")
+      .set("Authorization", bearer(user))
+      .expect(200);
+    expect((activeList.body as { data: unknown[] }).data).toHaveLength(0);
+
+    const archivedList = await api
+      .get("/api/v1/people?status=archived")
+      .set("Authorization", bearer(user))
+      .expect(200);
+    expect((archivedList.body as { data: unknown[] }).data).toHaveLength(1);
+
+    // Another user cannot restore someone else's archived profile.
+    await api
+      .patch(`/api/v1/people/${person.id}/restore`)
+      .set("Authorization", bearer(other))
+      .expect(404);
+
+    const restored = await api
+      .patch(`/api/v1/people/${person.id}/restore`)
+      .set("Authorization", bearer(user))
+      .expect(200);
+    expect((restored.body as PersonResponse).data.monitoringStatus).toBe("active");
+    expect(await prisma.interaction.count({ where: { personProfileId: person.id } })).toBe(1);
+
+    await api
+      .patch(`/api/v1/people/${person.id}/archive`)
+      .set("Authorization", bearer(user))
+      .expect(200);
+    await api
+      .delete(`/api/v1/people/${person.id}`)
+      .set("Authorization", bearer(user))
+      .expect(204);
+
+    expect(await prisma.personProfile.count()).toBe(0);
+    expect(await prisma.interaction.count()).toBe(0);
+    await api
+      .get(`/api/v1/people/${person.id}`)
       .set("Authorization", bearer(user))
       .expect(404);
   });

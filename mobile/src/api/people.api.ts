@@ -10,8 +10,12 @@ export interface PersonInput {
   privateNotes?: string;
 }
 
-export async function listPeople(accessToken: string): Promise<PersonProfile[]> {
-  const data = await apiRequest<unknown>("/people", { accessToken });
+export async function listPeople(
+  accessToken: string,
+  status?: "active" | "archived",
+): Promise<PersonProfile[]> {
+  const query = status ? `?status=${status}` : "";
+  const data = await apiRequest<unknown>(`/people${query}`, { accessToken });
   return parseOrThrow(z.array(personSchema), data);
 }
 
@@ -53,6 +57,17 @@ export async function archivePerson(
   personId: string,
 ): Promise<PersonProfile> {
   const data = await apiRequest<unknown>(`/people/${personId}/archive`, {
+    method: "PATCH",
+    accessToken,
+  });
+  return parseOrThrow(personSchema, data);
+}
+
+export async function restorePerson(
+  accessToken: string,
+  personId: string,
+): Promise<PersonProfile> {
+  const data = await apiRequest<unknown>(`/people/${personId}/restore`, {
     method: "PATCH",
     accessToken,
   });

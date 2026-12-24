@@ -28,7 +28,7 @@ export function PeopleListScreen({ navigation }: Props) {
   const load = useCallback(async (): Promise<void> => {
     setError(null);
     try {
-      setPeople(await withAuth((token) => listPeople(token)));
+      setPeople(await withAuth((token) => listPeople(token, "active")));
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : "Could not load people.");
     }
@@ -110,9 +110,7 @@ export function PeopleListScreen({ navigation }: Props) {
               <View style={styles.cardContent}>
                 <Text style={styles.cardTitle}>{item.displayName}</Text>
                 <Text style={styles.cardMeta}>
-                  {[item.relationshipType, item.monitoringStatus]
-                    .filter(Boolean)
-                    .join(" · ")}
+                  {item.relationshipType ?? "No relationship set"}
                 </Text>
               </View>
               <Ionicons

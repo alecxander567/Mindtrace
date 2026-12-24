@@ -36,6 +36,11 @@ export const archivePerson: RequestHandler = async (req, res) => {
   res.status(200).json({ data: await personService.archive(requireUserId(req), personId) });
 };
 
+export const restorePerson: RequestHandler = async (req, res) => {
+  const { personId } = req.params as { personId: string };
+  res.status(200).json({ data: await personService.restore(requireUserId(req), personId) });
+};
+
 export const deletePerson: RequestHandler = async (req, res) => {
   const { personId } = req.params as { personId: string };
   await personService.remove(requireUserId(req), personId);

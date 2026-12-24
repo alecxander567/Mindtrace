@@ -32,6 +32,11 @@ export const personService = {
     return personRepository.update(personId, { monitoringStatus: "archived" });
   },
 
+  async restore(userId: string, personId: string) {
+    await getOwned(userId, personId);
+    return personRepository.update(personId, { monitoringStatus: "active" });
+  },
+
   async remove(userId: string, personId: string) {
     await getOwned(userId, personId);
     await personRepository.delete(personId);
