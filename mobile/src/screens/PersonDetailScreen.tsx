@@ -4,7 +4,7 @@ import { useCallback, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { listInteractions } from "../api/interactions.api";
 import { listPatterns } from "../api/patterns.api";
-import { archivePerson, deletePerson, getPerson } from "../api/people.api";
+import { archivePerson, getPerson } from "../api/people.api";
 import { BackLink } from "../components/BackLink";
 import { BehaviorSnapshot } from "../components/BehaviorSnapshot";
 import { Button } from "../components/Button";
@@ -23,7 +23,7 @@ import { formatShortDate } from "../utils/date";
 
 type Props = NativeStackScreenProps<PeopleStackParamList, "PersonDetail">;
 
-type PendingAction = "archive" | "delete";
+type PendingAction = "archive";
 
 export function PersonDetailScreen({ route, navigation }: Props) {
   const { personId } = route.params;
@@ -66,39 +66,20 @@ export function PersonDetailScreen({ route, navigation }: Props) {
     }
 
     void (async () => {
-      if (action === "archive") {
-        const result = await runWithFeedback(
-          () => withAuth((token) => archivePerson(token, personId)),
-          {
-            loading: "Archiving person...",
-            success: {
-              title: "Person archived",
-              message: "The profile is now marked archived.",
-            },
-            errorTitle: "Could not archive the person",
-          },
-        );
-        if (result.ok) {
-          setPendingAction(null);
-          await load();
-        }
-        return;
-      }
-
       const result = await runWithFeedback(
-        () => withAuth((token) => deletePerson(token, personId)),
+        () => withAuth((token) => archivePerson(token, personId)),
         {
-          loading: "Deleting person...",
+          loading: "Archiving person...",
           success: {
-            title: "Person deleted",
-            message: "The profile and all its records were deleted.",
+            title: "Person archived",
+            message: "The profile is now marked archived.",
           },
-          errorTitle: "Could not delete the person",
+          errorTitle: "Could not archive the person",
         },
       );
       if (result.ok) {
         setPendingAction(null);
-        navigation.goBack();
+        await load();
       }
     })();
   }
@@ -205,25 +186,18 @@ export function PersonDetailScreen({ route, navigation }: Props) {
               disabled={person.monitoringStatus === "archived"}
               onPress={() => setPendingAction("archive")}
             />
-            <Button
-              label="Delete person"
-              variant="ghost"
-              onPress={() => setPendingAction("delete")}
-            />
+            <Text style={styles.deleteHint}>
+              Permanent deletion is available from the Archived tab after archiving.
+            </Text>
           </View>
         </>
       ) : null}
 
       <ConfirmModal
         visible={pendingAction !== null}
-        title={pendingAction === "delete" ? "Delete person?" : "Archive person?"}
-        message={
-          pendingAction === "delete"
-            ? "This permanently deletes this profile and all of its interactions, questions, and reports."
-            : "Their history stays visible, but the profile is marked archived."
-        }
-        confirmLabel={pendingAction === "delete" ? "Delete" : "Archive"}
-        destructive={pendingAction === "delete"}
+        title="Archive person?"
+        message="Their history stays visible, but the profile is marked archived."
+        confirmLabel="Archive"
         onCancel={() => setPendingAction(null)}
         onConfirm={confirmPending}
       />
@@ -311,6 +285,11 @@ const useStyles = createThemedStyles((colors) =>
   dangerZone: {
     marginTop: spacing.xl,
     gap: spacing.md,
+  },
+  deleteHint: {
+    ...typography.caption,
+    color: colors.neutral.textSecondary,
+    textAlign: "center",
   },
   }),
 );
