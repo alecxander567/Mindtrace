@@ -1,3 +1,4 @@
+import { useFocusEffect } from "@react-navigation/native";
 import type { PropsWithChildren } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -70,14 +71,23 @@ export function Screen({ children, scroll = false }: ScreenProps) {
     [adjustFocusedField],
   );
 
-  // Re-adjust once the keyboard height is known and again after the extra
-  // bottom padding below has been applied.
+  // Screens always open at the top. Also forget any previously focused field
+  // so stale measurements never scroll a freshly shown screen.
+  useFocusEffect(
+    useCallback(() => {
+      focusedFieldRef.current = null;
+      scrollOffsetRef.current = 0;
+      scrollViewRef.current?.scrollTo({ y: 0, animated: false });
+    }, []),
+  );
+
+  // Track keyboard height for bottom padding only. Scroll adjustment itself
+  // happens from the field while the user is typing (see TextField), never
+  // automatically on navigation or keyboard show.
   useEffect(() => {
     const handleShow = (event: { endCoordinates: { height: number } }): void => {
       keyboardHeightRef.current = event.endCoordinates.height;
       setKeyboardHeight(event.endCoordinates.height);
-      adjustFocusedField();
-      requestAnimationFrame(adjustFocusedField);
     };
     const handleHide = (): void => {
       keyboardHeightRef.current = 0;
@@ -95,7 +105,7 @@ export function Screen({ children, scroll = false }: ScreenProps) {
         subscription.remove();
       }
     };
-  }, [adjustFocusedField]);
+  }, []);
 
   return (
     <ScrollIntoViewContext.Provider value={scrollFieldIntoView}>

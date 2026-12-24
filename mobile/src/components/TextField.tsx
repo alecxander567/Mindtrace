@@ -22,6 +22,7 @@ export function TextField({
   error,
   style,
   secureTextEntry = false,
+  onChangeText,
   ...rest
 }: TextFieldProps) {
   const { colors } = useTheme();
@@ -29,6 +30,7 @@ export function TextField({
   const [focused, setFocused] = useState(false);
   const [passwordVisible, setPasswordVisible] = useState(false);
   const containerRef = useRef<ViewInstance>(null);
+  const focusedRef = useRef(false);
   const scrollIntoView = useScrollIntoView();
 
   return (
@@ -45,18 +47,26 @@ export function TextField({
           placeholderTextColor={colors.neutral.textSecondary}
           {...rest}
           secureTextEntry={secureTextEntry && !passwordVisible}
+          onChangeText={(text) => {
+            onChangeText?.(text);
+            // Auto-scroll only while the user is actually typing in this box.
+            if (focusedRef.current) {
+              scrollIntoView(containerRef.current);
+            }
+          }}
           onFocus={(event) => {
             setFocused(true);
-            // Keep this field visible above the keyboard while typing.
-            scrollIntoView(containerRef.current);
+            focusedRef.current = true;
             rest.onFocus?.(event);
           }}
           onBlur={(event) => {
             setFocused(false);
+            focusedRef.current = false;
             rest.onBlur?.(event);
           }}
           onContentSizeChange={(event) => {
-            if (rest.multiline) {
+            // Multiline growth while typing; never on mount (not focused yet).
+            if (rest.multiline && focusedRef.current) {
               scrollIntoView(containerRef.current);
             }
             rest.onContentSizeChange?.(event);
