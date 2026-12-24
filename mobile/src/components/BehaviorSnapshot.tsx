@@ -24,10 +24,14 @@ export function BehaviorSnapshot({ patterns }: BehaviorSnapshotProps) {
     return null;
   }
 
+  // Largest share first: the biggest segment sits on the left of the bar and
+  // the legend follows the same order.
   const polarityCounts = POLARITIES.map((polarity) => ({
     polarity,
     count: observations.filter((observation) => observation.polarity === polarity).length,
-  })).filter((entry) => entry.count > 0);
+  }))
+    .filter((entry) => entry.count > 0)
+    .sort((a, b) => b.count - a.count || a.polarity.localeCompare(b.polarity));
 
   const topCategories = [...patterns]
     .sort((a, b) => b.occurrenceCount - a.occurrenceCount)
