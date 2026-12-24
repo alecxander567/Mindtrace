@@ -216,31 +216,54 @@ PostgreSQL compatibility.
 
 ## Deployment
 
-### Backend --- Render
+The production runbook lives in
+[`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md), including step-by-step manual
+instructions for the Render free tier and for building the APK locally
+without an Expo/EAS account. In short:
 
-1.  Push the backend to the configured Git repository.
-2.  Create a Render web service.
-3.  Configure the build and start commands.
-4.  Add production environment variables.
-5.  Set `DATABASE_URL` to the Neon PostgreSQL connection string.
-6.  Run PostgreSQL-specific migrations as part of a controlled release
-    process.
-7.  Verify health, authentication, database connectivity, and AI
-    endpoints.
+### Backend --- Render (manual, free tier)
+
+1. Push the repository to GitHub.
+2. Render Dashboard → **New → Web Service** → this repo, branch `main`,
+   region Singapore, root directory `backend`, instance type **Free**.
+3. Build command:
+   `npm ci --include=dev && npm run build:postgres && npm run db:migrate:postgres`;
+   start command `npm start`; health check path `/api/v1/health`.
+4. Add environment variables before deploying: Neon pooled `DATABASE_URL`,
+   fresh `JWT_ACCESS_SECRET`/`JWT_REFRESH_SECRET`, explicit `CORS_ORIGIN`
+   (production rejects `*`), `AI_PROVIDER=google`, `AI_API_KEY`, `AI_MODEL`.
+   Do not set `PORT`.
+5. Verify `/api/v1/health` and `/api/v1/health/ready`, then run one
+   disposable-account smoke test and delete that account. The free service
+   spins down when idle; the app shows a "Waking up the server…" overlay and
+   pings `/health` before the next request after long inactivity.
+
+(The root `render.yaml` Blueprint mirrors the same settings if you prefer
+Blueprint creation.)
 
 ### Database --- Neon
 
-1.  Create a PostgreSQL project.
-2.  Create the production database.
-3.  Store the connection string securely in Render.
-4.  Apply PostgreSQL migrations.
-5.  Verify connectivity and backups / recovery options.
+1. Use the Neon pooled PostgreSQL connection string as Render's
+   `DATABASE_URL`.
+2. Apply PostgreSQL-specific migrations only (`npm run db:migrate:postgres`
+   from `backend/`); never apply the MySQL history to Neon.
+3. Confirm `npm run db:status:postgres` is clean and configure Neon backup /
+   point-in-time recovery retention in the console.
 
-### Mobile --- Android APK
+### Mobile --- Android APK (local build, no EAS login)
 
-Use the Expo-compatible EAS Build workflow to generate an Android APK.
-Configure the production backend URL in the mobile build environment.
-Test the APK on a real Android device before distribution.
+```powershell
+cd mobile
+npm install
+$env:EXPO_PUBLIC_API_BASE_URL = "https://<assigned-host>.onrender.com/api/v1"
+npx expo prebuild --platform android
+cd android
+.\gradlew.bat assembleRelease
+adb install -r app\build\outputs\apk\release\app-release.apk
+```
+
+See [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md) Section 4 for prerequisites,
+signing notes, and the Windows short-path workaround.
 
 ## Responsible Use
 

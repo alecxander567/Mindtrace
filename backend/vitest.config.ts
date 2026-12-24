@@ -6,7 +6,9 @@ export default defineConfig({
     include: ["tests/**/*.test.ts"],
     setupFiles: ["tests/setup-env.ts"],
     globalSetup: ["tests/global-setup.ts"],
-    // The integration tests share one MySQL test database.
+    testTimeout: 30_000,
+    hookTimeout: 30_000,
+    // The integration tests share one test database.
     fileParallelism: false,
   },
 });

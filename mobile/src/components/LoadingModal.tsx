@@ -4,13 +4,14 @@ import { createThemedStyles, radius, spacing, typography, useTheme } from "../th
 interface LoadingModalProps {
   visible: boolean;
   message?: string;
+  detail?: string;
 }
 
 /**
  * Centered blocking spinner for longer actions such as AI analysis. The
  * action's button stays disabled instead of showing its own spinner.
  */
-export function LoadingModal({ visible, message = "Working..." }: LoadingModalProps) {
+export function LoadingModal({ visible, message = "Working...", detail }: LoadingModalProps) {
   const { colors } = useTheme();
   const styles = useStyles();
 
@@ -25,6 +26,7 @@ export function LoadingModal({ visible, message = "Working..." }: LoadingModalPr
         >
           <ActivityIndicator size="large" color={colors.brand[600]} />
           <Text style={styles.message}>{message}</Text>
+          {detail ? <Text style={styles.detail}>{detail}</Text> : null}
         </View>
       </View>
     </Modal>
@@ -55,6 +57,12 @@ const useStyles = createThemedStyles((colors) =>
       color: colors.neutral.textSecondary,
       textAlign: "center",
       marginTop: spacing.md,
+    },
+    detail: {
+      ...typography.caption,
+      color: colors.neutral.textSecondary,
+      textAlign: "center",
+      marginTop: spacing.xs,
     },
   }),
 );

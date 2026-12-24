@@ -1,4 +1,5 @@
 import { config } from "dotenv";
+import { getTestDatabaseProvider } from "./test-database.js";
 
 config({ path: ".env.test" });
 
@@ -10,3 +11,5 @@ if (process.env.NODE_ENV !== "test" || !databaseUrl.includes("_test")) {
       "Copy .env.test.example to .env.test and configure it.",
   );
 }
+
+getTestDatabaseProvider(databaseUrl);

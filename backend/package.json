@@ -9,16 +9,20 @@
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "build": "tsc -p tsconfig.build.json",
+    "build:postgres": "prisma generate --schema prisma/postgres/schema.prisma && tsc -p tsconfig.build.json",
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "test": "vitest run",
+    "test:mysql": "prisma generate --schema prisma/mysql/schema.prisma && vitest run",
+    "test:postgres": "prisma generate --schema prisma/postgres/schema.prisma && vitest run",
     "test:watch": "vitest",
     "db:generate:mysql": "prisma generate --schema prisma/mysql/schema.prisma",
     "db:generate:postgres": "prisma generate --schema prisma/postgres/schema.prisma",
     "db:migrate:mysql": "prisma migrate dev --schema prisma/mysql/schema.prisma",
     "db:migrate:postgres": "prisma migrate deploy --schema prisma/postgres/schema.prisma",
+    "db:status:postgres": "prisma migrate status --schema prisma/postgres/schema.prisma",
     "db:studio:mysql": "prisma studio --schema prisma/mysql/schema.prisma"
   },
   "devDependencies": {

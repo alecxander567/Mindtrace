@@ -1,9 +1,10 @@
 # Database Strategy
 
-Status: implemented through Phase 7 for MySQL. The PostgreSQL migrations are
-checked in but have not been run against a live PostgreSQL server yet (no local
-PostgreSQL instance). MySQL for local development, PostgreSQL (Neon) for
-production, both accessed through Prisma.
+Status: implemented through Phase 10 for MySQL and PostgreSQL. Both PostgreSQL
+migrations were applied to the Neon production database on 2026-12-24, and the
+full backend suite passed against MySQL and against a disposable PostgreSQL
+test database. MySQL for local development, PostgreSQL (Neon) for production,
+both accessed through Prisma. See `docs/DEPLOYMENT.md` for the release runbook.
 
 ## 1. Environments
 
@@ -65,13 +66,17 @@ npx prisma generate --schema prisma/postgres/schema.prisma
 
 CI/test:
 
-- Start MySQL and PostgreSQL service containers.
-- Run the same integration suite against both connection strings.
+- Start MySQL and PostgreSQL service containers, or use disposable `*_test`
+  databases on each engine.
+- Run the same integration suite against both connection strings:
+  `npm run test:mysql` and `npm run test:postgres` (the script generates the
+  matching Prisma client first; `.env.test` must use the same engine).
 - Use `migrate deploy` in CI, not `db push`.
 
-Local note: there is no PostgreSQL server on the development machine yet, so
-the PostgreSQL migration was generated with `prisma migrate diff`. Run it
-against a real PostgreSQL database in CI or in Phase 10 before trusting it.
+Local note: PostgreSQL parity was verified in Phase 10 against a disposable
+Neon PostgreSQL test database (`mindtrace_test_phase10`, dropped afterwards).
+The test harness selects the Prisma schema from the `DATABASE_URL` scheme in
+`.env.test` and refuses databases whose name does not contain `_test`.
 
 ## 5. Portability rules
 
@@ -144,5 +149,5 @@ mysql://mindtrace:change-me@localhost:3306/mindtrace_dev
 ## 9. Backups and retention
 
 Neon backup and point-in-time recovery settings are configured in Phase 10. The
-backup retention window must be documented, and deleted-account data must not
-outlive it.
+backup retention window must be documented here once chosen in the Neon console,
+and deleted-account data must not outlive it. See `docs/DEPLOYMENT.md`.

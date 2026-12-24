@@ -11,6 +11,17 @@ describe("GET /api/v1/health", () => {
     expect(body.data.timestamp).toEqual(expect.any(String));
   });
 
+  it("reports database readiness", async () => {
+    const response = await request(createApp()).get("/api/v1/health/ready").expect(200);
+    const body = response.body as {
+      data: { status: string; database: string; timestamp: string };
+    };
+
+    expect(body.data.status).toBe("ok");
+    expect(body.data.database).toBe("connected");
+    expect(body.data.timestamp).toEqual(expect.any(String));
+  });
+
   it("returns the standard error envelope for unknown routes", async () => {
     const response = await request(createApp()).get("/api/v1/unknown").expect(404);
     const body = response.body as { error: { code: string; message: string } };

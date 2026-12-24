@@ -20,6 +20,11 @@ backend/src/generated/
 .expo-shared/
 web-build/
 
+# Expo prebuild output for local APK builds (regenerate with npx expo prebuild)
+mobile/android/
+*.keystore
+keystore.properties
+
 # Logs
 *.log
 npm-debug.log*

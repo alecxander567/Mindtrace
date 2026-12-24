@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { healthController } from "../controllers/health.controller.js";
 import { accountRouter } from "./account.routes.js";
 import { analysisRouter } from "./analysis.routes.js";
 import { authRouter } from "./auth.routes.js";
@@ -15,11 +16,8 @@ import { personTimelineRouter } from "./timeline.routes.js";
 
 export const apiRouter = Router();
 
-apiRouter.get("/health", (_req, res) => {
-  res.status(200).json({
-    data: { status: "ok", timestamp: new Date().toISOString() },
-  });
-});
+apiRouter.get("/health", healthController.liveness);
+apiRouter.get("/health/ready", healthController.readiness);
 
 apiRouter.use("/auth", authRouter);
 apiRouter.use("/account", accountRouter);

@@ -18,7 +18,6 @@ Rules:
 - Never copy migrations between the two histories.
 - Keep both schemas model-equivalent.
 - Local development uses MySQL; Render production uses PostgreSQL.
-
-See `docs/DATABASE_STRATEGY.md` for the full workflow.
-
-The schemas are added in Phase 1.
+- Both histories are present. The PostgreSQL history was applied to Neon and
+  parity-tested in Phase 10; see `../docs/DEPLOYMENT.md`. For the full
+  workflow see `../docs/DATABASE_STRATEGY.md`.

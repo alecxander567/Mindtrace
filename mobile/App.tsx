@@ -8,6 +8,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { LoadingState } from "./src/components/LoadingState";
 import { AlertProvider } from "./src/features/alerts/AlertContext";
 import { AuthProvider } from "./src/features/auth/AuthContext";
+import { ServerWarmupProvider } from "./src/features/warmup/ServerWarmupProvider";
 import { RootNavigator } from "./src/navigation/RootNavigator";
 import { ThemeProvider, useTheme } from "./src/theme";
 
@@ -36,11 +37,13 @@ export default function App() {
         {!fontsLoaded && !fontError ? (
           <LoadingState message="Loading Mindtrace..." />
         ) : (
-          <AuthProvider>
-            <AlertProvider>
-              <AppContent />
-            </AlertProvider>
-          </AuthProvider>
+          <ServerWarmupProvider>
+            <AuthProvider>
+              <AlertProvider>
+                <AppContent />
+              </AlertProvider>
+            </AuthProvider>
+          </ServerWarmupProvider>
         )}
       </ThemeProvider>
     </SafeAreaProvider>

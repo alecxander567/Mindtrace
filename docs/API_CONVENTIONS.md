@@ -146,3 +146,15 @@ Every error uses the same shape:
 - URL versioning: `/api/v1`.
 - Breaking changes require `/api/v2`.
 - Adding response fields is non-breaking; removing or renaming is breaking.
+
+## 11. Health endpoints
+
+Unauthenticated operational endpoints under the same `/api/v1` prefix:
+
+| Method | Endpoint            | Purpose                                                                 |
+| ------ | ------------------- | ----------------------------------------------------------------------- |
+| `GET`  | `/health`           | Liveness: process is up. Returns `{ status: "ok", timestamp }`. Used as the Render health check. |
+| `GET`  | `/health/ready`     | Readiness: additionally verifies database connectivity (`SELECT 1`). Returns `503 SERVICE_UNAVAILABLE` when the database cannot be reached. |
+
+Neither endpoint returns secrets, configuration, or private data. See
+`docs/DEPLOYMENT.md`.

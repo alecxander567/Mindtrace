@@ -1,5 +1,6 @@
 import { execSync } from "node:child_process";
 import { config } from "dotenv";
+import { getTestDatabaseProvider, getTestDatabaseSchemaPath } from "./test-database.js";
 
 export default function globalSetup(): void {
   config({ path: ".env.test" });
@@ -9,7 +10,10 @@ export default function globalSetup(): void {
     throw new Error("Refusing to run tests without a *_test DATABASE_URL.");
   }
 
-  execSync("npx prisma migrate deploy --schema prisma/mysql/schema.prisma", {
+  const provider = getTestDatabaseProvider(databaseUrl);
+  const schemaPath = getTestDatabaseSchemaPath(provider);
+
+  execSync(`npx prisma migrate deploy --schema ${schemaPath}`, {
     stdio: "inherit",
     env: { ...process.env, DATABASE_URL: databaseUrl },
   });

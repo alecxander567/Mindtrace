@@ -1,6 +1,6 @@
 # Technical Decisions
 
-Confirmed through Phase 7 unless marked open.
+Confirmed through Phase 10 unless marked open.
 
 ## Confirmed
 
@@ -44,6 +44,12 @@ Confirmed through Phase 7 unless marked open.
 | 36 | Pattern trend is derived from occurrence spacing                 | The backend compares gaps between occurrences in the earlier and later halves of the recorded period (increasing / decreasing / unchanged / insufficient data). It is descriptive and never AI-generated. |
 | 37 | Reports expose an evidence array                                | Each report response lists the persisted observation records (IDs, category, polarity, source) it was built from, so conclusions stay traceable to source records. |
 | 38 | Account deletion is a hard delete with cascade                  | `DELETE /account` removes the user and every private record and session. Authentication now also checks that the account still exists, so an unexpired access token cannot be used after deletion. Export excludes password hashes and refresh tokens. |
+| 39 | Separate liveness and readiness endpoints                       | `GET /api/v1/health` is a dependency-free liveness check used by Render; `GET /api/v1/health/ready` additionally verifies database connectivity with `SELECT 1` and returns `503 SERVICE_UNAVAILABLE` on failure. |
+| 40 | Production startup validation is strict                          | In production the backend requires a PostgreSQL `DATABASE_URL`, an explicit non-`*` `CORS_ORIGIN`, distinct non-placeholder JWT secrets, a known AI provider, and `AI_API_KEY`/`AI_MODEL` for non-mock providers. Express trusts one proxy hop in production so rate limits key on the client IP behind Render. |
+| 41 | Render Blueprint is the deployment source of truth               | `render.yaml` defines the free Singapore web service, PostgreSQL client generation, build-time `prisma migrate deploy` (free plans have no pre-deploy command), `/api/v1/health`, generated JWT secrets, and prompted secret values. |
+| 42 | APK is built locally with Expo prebuild + Gradle                 | No Expo/EAS account is required: `npx expo prebuild --platform android` generates the gitignored `mobile/android/`, then `gradlew assembleRelease` produces the installable APK. `mobile/eas.json` remains only as an optional EAS-hosted alternative. |
+| 43 | Backend tests can run against either engine on demand            | `npm run test:mysql` / `npm run test:postgres` generate the matching Prisma client; the harness selects the schema from the `*_test` URL scheme. Test/hook timeouts are 30s because remote PostgreSQL latency can exceed the 5s default. |
+| 44 | Sleeping free-tier servers are woken from the app before requests | If the last successful server contact is ≥10 minutes old (cold start, foreground return, or acting after foreground idle), the API client shows the "Waking up the server…" overlay and pings `GET /api/v1/health` (30s attempts, 120s budget) before running the real request. Any HTTP response refreshes the contact timestamp. |
 
 ## Open
 
@@ -52,7 +58,9 @@ Confirmed through Phase 7 unless marked open.
 | AI model ID                           | Phase 5   | Vendor is Google; currently `gemini-3.5-flash-lite`. Stay within free-tier quotas. |
 | Email verification and password reset | Phase 2-3 | Not yet in the MVP scope table.                                      |
 | Dark mode                             | Later     | Re-check contrast if added.                                         |
-| PostgreSQL integration testing        | Phase 9/10| No local PostgreSQL server yet; migration SQL is generated but unverified against a live server. |
+| PostgreSQL integration testing        | Phase 9/10| Resolved in Phase 10: migrations applied to Neon and the full suite passed against a disposable Neon PostgreSQL test database. |
+| Render service creation               | Phase 10  | Settings are documented in `docs/DEPLOYMENT.md` Section 3; owner creates the free web service manually in the Render Dashboard. |
+| Local APK build + device test         | Phase 10  | No-login local build documented in `docs/DEPLOYMENT.md` Section 4; owner builds with prebuild/Gradle and installs on a real Android device. |
 
 ## Known dependency advisories
 

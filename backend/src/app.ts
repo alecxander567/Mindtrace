@@ -12,6 +12,11 @@ import { apiRouter } from "./routes/index.js";
 export function createApp(): Express {
   const app = express();
   app.disable("x-powered-by");
+  if (env.NODE_ENV === "production") {
+    // Render terminates TLS in front of the service. Trust its single proxy
+    // hop so rate limiting sees the client IP rather than the proxy IP.
+    app.set("trust proxy", 1);
+  }
 
   app.use(helmet());
   app.use(
