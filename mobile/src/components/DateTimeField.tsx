@@ -1,11 +1,13 @@
 import DateTimePicker from "@react-native-community/datetimepicker";
 import type { DateTimePickerEvent } from "@react-native-community/datetimepicker";
 import { Ionicons } from "@expo/vector-icons";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import type { ViewInstance } from "react-native";
 import { createThemedStyles, radius, spacing, typography, useTheme } from "../theme";
 import { formatDateLabel, formatTimeLabel } from "../utils/date";
 import { Button } from "./Button";
+import { useScrollIntoView } from "./ScrollIntoViewContext";
 
 type PickerMode = "date" | "time";
 
@@ -24,6 +26,8 @@ export function DateTimeField({ label, value, onChange, error }: DateTimeFieldPr
   const { colors } = useTheme();
   const styles = useStyles();
   const [mode, setMode] = useState<PickerMode | null>(null);
+  const containerRef = useRef<ViewInstance>(null);
+  const scrollIntoView = useScrollIntoView();
 
   function handleChange(event: DateTimePickerEvent, selected?: Date): void {
     // Android shows a dialog that closes itself; iOS renders inline.
@@ -45,14 +49,17 @@ export function DateTimeField({ label, value, onChange, error }: DateTimeFieldPr
   }
 
   return (
-    <View style={styles.container}>
+    <View ref={containerRef} style={styles.container}>
       <Text style={styles.label}>{label}</Text>
 
       <View style={styles.row}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Pick the date"
-          onPress={() => setMode("date")}
+          onPress={() => {
+            scrollIntoView(containerRef.current);
+            setMode("date");
+          }}
           style={[styles.field, styles.dateField, error ? styles.fieldError : null]}
         >
           <Text style={styles.value}>{formatDateLabel(value)}</Text>
@@ -66,7 +73,10 @@ export function DateTimeField({ label, value, onChange, error }: DateTimeFieldPr
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Pick the time"
-          onPress={() => setMode("time")}
+          onPress={() => {
+            scrollIntoView(containerRef.current);
+            setMode("time");
+          }}
           style={[styles.field, styles.timeField, error ? styles.fieldError : null]}
         >
           <Text style={styles.value}>{formatTimeLabel(value)}</Text>

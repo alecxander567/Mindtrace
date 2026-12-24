@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import type { TextInputProps } from "react-native";
+import type { TextInputProps, ViewInstance } from "react-native";
 import {
   createThemedStyles,
   fontFamily,
@@ -10,6 +10,7 @@ import {
   typography,
   useTheme,
 } from "../theme";
+import { useScrollIntoView } from "./ScrollIntoViewContext";
 
 interface TextFieldProps extends TextInputProps {
   label?: string;
@@ -27,9 +28,11 @@ export function TextField({
   const styles = useStyles();
   const [focused, setFocused] = useState(false);
   const [passwordVisible, setPasswordVisible] = useState(false);
+  const containerRef = useRef<ViewInstance>(null);
+  const scrollIntoView = useScrollIntoView();
 
   return (
-    <View style={styles.container}>
+    <View ref={containerRef} style={styles.container}>
       {label ? <Text style={styles.label}>{label}</Text> : null}
       <View
         style={[
@@ -44,11 +47,19 @@ export function TextField({
           secureTextEntry={secureTextEntry && !passwordVisible}
           onFocus={(event) => {
             setFocused(true);
+            // Keep this field visible above the keyboard while typing.
+            scrollIntoView(containerRef.current);
             rest.onFocus?.(event);
           }}
           onBlur={(event) => {
             setFocused(false);
             rest.onBlur?.(event);
+          }}
+          onContentSizeChange={(event) => {
+            if (rest.multiline) {
+              scrollIntoView(containerRef.current);
+            }
+            rest.onContentSizeChange?.(event);
           }}
           style={[styles.input, style]}
         />

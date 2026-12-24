@@ -1,7 +1,19 @@
 import type { PropsWithChildren } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "react-native";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  Dimensions,
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  View,
+} from "react-native";
+import type { ScrollViewInstance, ViewInstance } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { createThemedStyles, spacing } from "../theme";
+import { ScrollIntoViewContext } from "./ScrollIntoViewContext";
+import type { ScrollFieldIntoView } from "./ScrollIntoViewContext";
 
 interface ScreenProps extends PropsWithChildren {
   scroll?: boolean;
@@ -9,26 +21,112 @@ interface ScreenProps extends PropsWithChildren {
 
 export function Screen({ children, scroll = false }: ScreenProps) {
   const styles = useStyles();
+  const scrollViewRef = useRef<ScrollViewInstance>(null);
+  const focusedFieldRef = useRef<ViewInstance | null>(null);
+  const scrollOffsetRef = useRef(0);
+  const keyboardHeightRef = useRef(0);
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+
+  // Scrolls the focused field so it sits fully inside the visible area above
+  // the keyboard. Uses window coordinates (robust under keyboard resize /
+  // padding) rather than layout-relative math.
+  const adjustFocusedField = useCallback((): void => {
+    const field = focusedFieldRef.current;
+    const scrollView = scrollViewRef.current;
+    if (!field || !scrollView) {
+      return;
+    }
+
+    field.measureInWindow((_, fieldY, __, fieldHeight) => {
+      scrollView.measureInWindow((__, scrollY, ___, scrollHeight) => {
+        const margin = spacing.md;
+        const screenHeight = Dimensions.get("screen").height;
+        const visibleTop = scrollY + margin;
+        const visibleBottom =
+          Math.min(scrollY + scrollHeight, screenHeight - keyboardHeightRef.current) - margin;
+
+        let delta = 0;
+        if (fieldY < visibleTop) {
+          delta = fieldY - visibleTop;
+        } else if (fieldY + fieldHeight > visibleBottom) {
+          delta = fieldY + fieldHeight - visibleBottom;
+        }
+
+        if (delta !== 0) {
+          scrollView.scrollTo({
+            y: Math.max(0, scrollOffsetRef.current + delta),
+            animated: true,
+          });
+        }
+      });
+    });
+  }, []);
+
+  const scrollFieldIntoView = useCallback<ScrollFieldIntoView>(
+    (field) => {
+      focusedFieldRef.current = field;
+      adjustFocusedField();
+    },
+    [adjustFocusedField],
+  );
+
+  // Re-adjust once the keyboard height is known and again after the extra
+  // bottom padding below has been applied.
+  useEffect(() => {
+    const handleShow = (event: { endCoordinates: { height: number } }): void => {
+      keyboardHeightRef.current = event.endCoordinates.height;
+      setKeyboardHeight(event.endCoordinates.height);
+      adjustFocusedField();
+      requestAnimationFrame(adjustFocusedField);
+    };
+    const handleHide = (): void => {
+      keyboardHeightRef.current = 0;
+      setKeyboardHeight(0);
+    };
+
+    const subscriptions = [
+      Keyboard.addListener("keyboardWillShow", handleShow),
+      Keyboard.addListener("keyboardDidShow", handleShow),
+      Keyboard.addListener("keyboardWillHide", handleHide),
+      Keyboard.addListener("keyboardDidHide", handleHide),
+    ];
+    return () => {
+      for (const subscription of subscriptions) {
+        subscription.remove();
+      }
+    };
+  }, [adjustFocusedField]);
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
-      <KeyboardAvoidingView
-        style={styles.flex}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-      >
-        {scroll ? (
-          <ScrollView
-            contentContainerStyle={styles.scrollContent}
-            keyboardShouldPersistTaps="handled"
-            showsVerticalScrollIndicator={false}
-          >
-            {children}
-          </ScrollView>
-        ) : (
-          <View style={styles.content}>{children}</View>
-        )}
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+    <ScrollIntoViewContext.Provider value={scrollFieldIntoView}>
+      <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
+        <KeyboardAvoidingView
+          style={styles.flex}
+          behavior={Platform.OS === "ios" ? "padding" : undefined}
+        >
+          {scroll ? (
+            <ScrollView
+              ref={scrollViewRef}
+              contentContainerStyle={[
+                styles.scrollContent,
+                // Room to scroll the last field fully above the keyboard.
+                { paddingBottom: spacing.xxl + keyboardHeight },
+              ]}
+              keyboardShouldPersistTaps="handled"
+              scrollEventThrottle={16}
+              onScroll={(event) => {
+                scrollOffsetRef.current = event.nativeEvent.contentOffset.y;
+              }}
+              showsVerticalScrollIndicator={false}
+            >
+              {children}
+            </ScrollView>
+          ) : (
+            <View style={styles.content}>{children}</View>
+          )}
+        </KeyboardAvoidingView>
+      </SafeAreaView>
+    </ScrollIntoViewContext.Provider>
   );
 }
 

@@ -70,9 +70,10 @@ function toReportResponse(report: ReportRow, interaction: OwnedInteraction) {
         (question) => question.answer !== null,
       ).length,
       observationCount: interaction.observations.length,
-      reviewedObservationCount: interaction.observations.filter(
-        (observation) => observation.sourceType !== "ai_extracted",
-      ).length,
+      // AI-first workflow: the AI extracts and reviews observations during
+      // analysis and there is no separate user review step, so every recorded
+      // observation counts as reviewed.
+      reviewedObservationCount: interaction.observations.length,
       narrativeIncluded: Boolean(interaction.detailedNarrative?.trim()),
     },
   };

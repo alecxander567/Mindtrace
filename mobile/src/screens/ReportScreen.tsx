@@ -153,7 +153,7 @@ export function ReportScreen({ route, navigation }: Props) {
                 />
                 <Fact label="Observations" value={String(report.facts.observationCount)} />
                 <Fact
-                  label="Reviewed by you"
+                  label="Reviewed by AI"
                   value={`${report.facts.reviewedObservationCount} of ${report.facts.observationCount}`}
                 />
                 <Fact

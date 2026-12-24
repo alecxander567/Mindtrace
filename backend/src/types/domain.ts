@@ -56,9 +56,10 @@ export const BEHAVIOR_POLARITIES = Object.values(BehaviorPolarity) as [
 ];
 
 /**
- * Where an observation came from. `ai_extracted` has not been reviewed;
- * `user_confirmed` is an AI extraction the user kept or corrected;
- * `user_entered` was written by the user from the start.
+ * Where an observation came from. `ai_extracted` was produced and reviewed by
+ * the AI during analysis (the review step in the AI-first flow; reanalysis may
+ * replace it); `user_confirmed` is an AI extraction the user kept or corrected
+ * via the API; `user_entered` was written by the user from the start.
  */
 export const ObservationSourceType = {
   UserEntered: "user_entered",
