@@ -165,7 +165,7 @@ export function ArchivedPeopleScreen() {
                 </View>
                 <View style={styles.action}>
                   <Button
-                    label="Delete"
+                    label="Delete permanently"
                     variant="destructive"
                     accessibilityLabel={`Delete ${item.displayName} permanently`}
                     onPress={() => setPendingDelete(item)}
@@ -248,12 +248,11 @@ const useStyles = createThemedStyles((colors) =>
       marginTop: spacing.xs,
     },
     actions: {
-      flexDirection: "row",
       gap: spacing.md,
       marginTop: spacing.md,
     },
     action: {
-      flex: 1,
+      width: "100%",
     },
   }),
 );
