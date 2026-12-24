@@ -99,11 +99,11 @@ const useStyles = createThemedStyles((colors) =>
       marginBottom: spacing.xl,
     },
     actions: {
-      flexDirection: "row",
+      flexDirection: "column",
       gap: spacing.md,
     },
     action: {
-      flex: 1,
+      width: "100%",
     },
   }),
 );
