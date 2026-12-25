@@ -24,6 +24,36 @@ export type PatternTrend =
   | "decreasing"
   | "unchanged"
   | "insufficient_data";
+export type SelfReflectionStatus = "draft" | "pending" | "analyzed";
+export type SelfMood = "very_low" | "low" | "neutral" | "good" | "great";
+export type SelfEnergy = "very_low" | "low" | "neutral" | "high" | "very_high";
+export type FeelingValence = "positive" | "neutral" | "negative" | "mixed";
+
+export const MOOD_LABELS: Record<SelfMood, string> = {
+  very_low: "Very low",
+  low: "Low",
+  neutral: "Neutral",
+  good: "Good",
+  great: "Great",
+};
+export const MOODS = Object.keys(MOOD_LABELS) as SelfMood[];
+
+export const ENERGY_LABELS: Record<SelfEnergy, string> = {
+  very_low: "Drained",
+  low: "Low",
+  neutral: "Steady",
+  high: "High",
+  very_high: "Very high",
+};
+export const ENERGIES = Object.keys(ENERGY_LABELS) as SelfEnergy[];
+
+export const FEELING_VALENCE_LABELS: Record<FeelingValence, string> = {
+  positive: "Positive",
+  neutral: "Neutral",
+  negative: "Negative",
+  mixed: "Mixed",
+};
+
 export type ReadingKind = "emotion" | "intent" | "motive";
 export type EvidenceStrength = "weak" | "moderate" | "strong";
 
@@ -222,6 +252,88 @@ export interface BehaviorPattern {
     id: string;
     behaviorObservation: BehaviorObservation;
   }[];
+}
+
+export interface SelfReflectionQuestion {
+  id: string;
+  selfReflectionId: string;
+  questionText: string;
+  questionType: QuestionType;
+  optionsJson: string[] | null;
+  displayOrder: number;
+  createdAt: string;
+  answer: QuestionAnswer | null;
+}
+
+export interface SelfReflection {
+  id: string;
+  occurredAt: string;
+  mood: SelfMood | null;
+  energy: SelfEnergy | null;
+  context: string | null;
+  whatHappened: string;
+  howIFelt: string | null;
+  detailedNarrative: string | null;
+  interpretation: string | null;
+  status: SelfReflectionStatus;
+  createdAt: string;
+  updatedAt: string;
+  questions?: SelfReflectionQuestion[];
+}
+
+export interface SelfPossibleEmotion {
+  emotion: string;
+  evidence_strength: EvidenceStrength;
+  evidence_for?: string[];
+  evidence_against?: string[];
+}
+
+export interface SelfReflectionReportContent {
+  summary: string;
+  reported_feelings: {
+    description: string;
+    valence: FeelingValence;
+  }[];
+  possible_explanations: {
+    explanation: string;
+    supporting_details: string[];
+    limitations: string[];
+  }[];
+  // Optional so reports generated before this field existed still parse.
+  possible_emotions?: SelfPossibleEmotion[];
+  alternative_explanations: string[];
+  missing_context: string[];
+  supportive_next_steps: string[];
+  limitations: string[];
+}
+
+export interface SelfReflectionReportFacts {
+  occurredAt: string;
+  mood: SelfMood | null;
+  energy: SelfEnergy | null;
+  questionCount: number;
+  answeredQuestionCount: number;
+  narrativeIncluded: boolean;
+  feelingIncluded: boolean;
+}
+
+export interface SelfReflectionReport {
+  id: string;
+  selfReflectionId: string;
+  reportVersion: number;
+  modelProvider: string;
+  modelName: string;
+  promptVersion: string;
+  generatedAt: string;
+  isCurrent: boolean;
+  isStale: boolean;
+  content: SelfReflectionReportContent;
+  facts?: SelfReflectionReportFacts;
+}
+
+export interface AnalyzeSelfReflectionResult {
+  report: SelfReflectionReport;
+  needsMoreContext: boolean;
 }
 
 export interface TimelineReportMeta {

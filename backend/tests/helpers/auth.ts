@@ -48,6 +48,27 @@ export async function createTestPerson(
   return (response.body as { data: { id: string; displayName: string } }).data;
 }
 
+export async function createTestSelfReflection(
+  app: Express,
+  user: TestUser,
+  overrides: Record<string, unknown> = {},
+): Promise<{ id: string; status: string }> {
+  const response = await request(app)
+    .post(`/api/v1/self-reflections`)
+    .set("Authorization", bearer(user))
+    .send({
+      occurredAt: new Date().toISOString(),
+      mood: "low",
+      energy: "low",
+      whatHappened: "A long day at work left me feeling drained by the evening.",
+      howIFelt: "Tired and a bit flat.",
+      ...overrides,
+    })
+    .expect(201);
+
+  return (response.body as { data: { id: string; status: string } }).data;
+}
+
 export async function createTestInteraction(
   app: Express,
   user: TestUser,

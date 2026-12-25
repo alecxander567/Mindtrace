@@ -98,4 +98,84 @@ export const mockProvider: AiProvider = {
       ],
     });
   },
+
+  generateSelfReflectionQuestions(input) {
+    const questions = [
+      {
+        text: "How did you feel right before this happened?",
+        type: "free_text" as const,
+      },
+      {
+        text: "What else was going on that day, such as sleep, hunger, or workload?",
+        type: "free_text" as const,
+      },
+      {
+        text: input.previousAnswers?.length
+          ? "Do your earlier answers suggest another explanation worth checking?"
+          : "What helped, even a little, or what was missing in the moment?",
+        type: "free_text" as const,
+      },
+    ];
+
+    return Promise.resolve({ questions });
+  },
+
+  analyzeSelfReflection(input) {
+    const hasNarrative = Boolean(input.narrative?.trim());
+    const hasAnswers = Boolean(input.answers?.length);
+    const hasFeelings = Boolean(input.howIFelt?.trim());
+
+    return Promise.resolve({
+      summary:
+        "You described a difficult part of your day and how it felt at the time. The account shows what you noticed and felt, but it does not by itself establish why you felt that way.",
+      reported_feelings: [
+        {
+          description: hasFeelings
+            ? "You described feeling unsettled by what happened."
+            : "You did not describe your feelings in words, so they are not assumed here.",
+          valence: "negative",
+        },
+      ],
+      possible_explanations: [
+        {
+          explanation:
+            "The events you described, and what was already going on that day, may have shaped how you felt.",
+          supporting_details: ["The feelings followed the events you described."],
+          limitations: ["Only your account is available; other factors are not described."],
+        },
+      ],
+      possible_emotions: [
+        {
+          emotion: "You may have felt drained and low on energy.",
+          evidence_strength: "moderate",
+          evidence_for: ["You described feeling drained by the evening."],
+          evidence_against: ["You did not describe how you slept the night before."],
+        },
+        {
+          emotion: "You may have felt flat or unmotivated.",
+          evidence_strength: "weak",
+          evidence_for: ["You described your day in flat terms."],
+          evidence_against: [],
+        },
+      ],
+      alternative_explanations: [
+        "Ordinary factors such as sleep, hunger, workload, or timing may also have played a part.",
+        "Something earlier in the day may have carried into how this felt.",
+      ],
+      missing_context: [
+        ...(hasNarrative ? [] : ["A detailed account of how the experience unfolded."]),
+        ...(hasAnswers ? [] : ["Your answers to the clarifying questions."]),
+        ...(hasFeelings ? [] : ["How you felt, in your own words."]),
+        "What happened before and after the moment you described.",
+      ],
+      supportive_next_steps: [
+        "Notice what tends to help on days like this, even a little.",
+        "Consider talking the experience over with a trusted person.",
+      ],
+      limitations: [
+        "This reflection is based only on your own account of the experience.",
+        "A single entry cannot establish a pattern or a cause.",
+      ],
+    });
+  },
 };

@@ -132,6 +132,20 @@ export function QuestionsScreen({ route, navigation }: Props) {
     );
   }
 
+  // Once every question has a saved answer, saving again is a no-op: show the
+  // button as completed/disabled until an answer changes or follow-up
+  // questions (unanswered) are appended.
+  const questionList = questions ?? [];
+  const allAnswered =
+    questionList.length > 0 &&
+    questionList.every((question) => Boolean(question.answer?.answerText?.trim()));
+  const hasUnsavedChanges = questionList.some(
+    (question) =>
+      (answers[question.id] ?? "").trim() !==
+      (question.answer?.answerText ?? "").trim(),
+  );
+  const answersSaved = allAnswered && !hasUnsavedChanges;
+
   return (
     <Screen scroll>
       <BackLink onPress={() => navigation.goBack()} />
@@ -200,7 +214,11 @@ export function QuestionsScreen({ route, navigation }: Props) {
           ))}
 
           <View style={styles.actions}>
-            <Button label="Save answers" onPress={handleSave} />
+            <Button
+              label={answersSaved ? "Questions already answered" : "Save answers"}
+              disabled={answersSaved}
+              onPress={handleSave}
+            />
             <Button
               label="Ask follow-up questions"
               variant="secondary"

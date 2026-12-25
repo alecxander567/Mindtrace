@@ -81,19 +81,31 @@ function collectStrings(value: unknown): string[] {
   return [];
 }
 
+/**
+ * Returns the reason of the first disallowed pattern found in any nested
+ * string, or null when the text is clean. Shared with the self-reflection
+ * report schema so both AI outputs get the same language safety check.
+ */
+export function findDisallowedLanguage(value: unknown): string | null {
+  for (const text of collectStrings(value)) {
+    for (const { pattern, reason } of DISALLOWED_PATTERNS) {
+      if (pattern.test(text)) {
+        return reason;
+      }
+    }
+  }
+  return null;
+}
+
 export const analysisReportSchema = analysisReportContentSchema.superRefine(
   (value, ctx) => {
-    for (const text of collectStrings(value)) {
-      for (const { pattern, reason } of DISALLOWED_PATTERNS) {
-        if (pattern.test(text)) {
-          ctx.addIssue({
-            code: "custom",
-            path: ["summary"],
-            message: `The analysis contains a ${reason}, which is not allowed.`,
-          });
-          return;
-        }
-      }
+    const reason = findDisallowedLanguage(value);
+    if (reason) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["summary"],
+        message: `The analysis contains a ${reason}, which is not allowed.`,
+      });
     }
   },
 );

@@ -296,6 +296,46 @@ whether a narrative was provided). Display those separately from model
 inference so the user can see what is recorded fact and what is a
 hypothesis.
 
+### 4.10 Self-Reflection Journal (Version 2)
+
+A self-reflection entry belongs only to the user — it has no person
+profile. It records when an experience happened, optional structured
+mood and energy chips (controlled values, recorded by the user), context,
+what happened (required), how the user felt, a detailed narrative, and
+the user's interpretation, with status draft / pending / analyzed.
+
+The flow mirrors the interaction flow in a dedicated **Self** tab:
+entry form → AI clarifying questions (prompt `self-reflection-questions-v1`)
+→ answers → narrative → AI report (prompt `self-reflection-v2`). The
+report subject is the user's own reported experience and feelings. Its
+sections are: a summary of the user's account, feelings the user
+described (with a positive / neutral / negative / mixed valence),
+possible explanations for how they felt as possibilities with supporting
+details and limitations, possible emotions the user may have felt
+(hypotheses with evidence strength and evidence for/against, mirroring
+interaction possible readings), alternative explanations, missing context,
+gentle non-clinical next steps, and limitations. Deterministic facts
+(recorded mood and energy, question counts, whether feelings and a
+narrative were included) are computed by the service and displayed
+separately from inference.
+
+Safety rules are stricter than for interaction reports because the
+subject is the user: never diagnose or label the user, never present a
+cause of their feelings as fact, keep supportive steps general and
+practical (never treatment), and when the account describes intense
+distress or thoughts of self-harm, respond supportively and encourage
+reaching out to a trusted person or appropriate professional or crisis
+support. The same disallowed-language validation as interaction reports
+applies.
+
+Version 1 is single-entry only: there are no self-patterns or timeline
+yet. Any future self-pattern summary must be deterministic counts from
+stored records (for example recorded mood/energy values), never counts
+invented by the LLM. Self-reflections use their own tables, prompts,
+schemas, services, and endpoints under `/self-reflections`; ownership is
+enforced by `userId`, deletion cascades, and entries are included in the
+account data export.
+
 ## 5. AI Orchestration Design
 
 Use separate responsibilities inside the backend:
@@ -439,6 +479,10 @@ User
  │    │    └── AnalysisReport
  │    └── BehaviorPattern
  │         └── PatternOccurrence
+ ├── SelfReflection
+ │    ├── SelfReflectionQuestion
+ │    │    └── SelfReflectionQuestionAnswer
+ │    └── SelfReflectionReport
  └── UserSettings
 ```
 
@@ -600,6 +644,17 @@ Consider a unique constraint on `(interaction_id, report_version)`.
   created_at                 Timestamp
   updated_at                 Timestamp
 
+#### self_reflections (Version 2)
+
+Belongs to one user (no person profile): `occurred_at`, optional `mood`
+and `energy` (controlled short values), `context`, `what_happened`
+(required), `how_i_felt`, `detailed_narrative`, `interpretation`, and
+`status` (draft / pending / analyzed). Its questions, answers, and
+reports live in `self_reflection_questions`,
+`self_reflection_answers`, and `self_reflection_reports`, mirroring the
+interaction tables but keyed by `self_reflection_id`. Index:
+`(user_id, occurred_at)`.
+
 ### 6.3 Relationship and data integrity rules
 
 -   Every person profile belongs to one user.
@@ -696,6 +751,24 @@ Prefix: `/api/v1`
   POST                    `/interactions/:interactionId/reanalyze`             Generate a new report
                                                                                version
   ----------------------------------------------------------------------------------------------------
+
+### Self-reflections (Version 2)
+
+  Method   Endpoint                                             Purpose
+  -------- ---------------------------------------------------- ----------------------
+  GET      `/self-reflections`                                  List user's entries
+                                                                 (paginated)
+  POST     `/self-reflections`                                  Create entry
+  GET      `/self-reflections/:reflectionId`                    Get entry
+  PATCH    `/self-reflections/:reflectionId`                    Update entry
+  DELETE   `/self-reflections/:reflectionId`                    Delete entry
+  GET      `/self-reflections/:reflectionId/questions`          List questions
+  POST     `/self-reflections/:reflectionId/questions/generate` Generate questions
+  POST     `/self-reflections/:reflectionId/questions/follow-up` Follow-up questions
+  PUT      `/self-reflections/:reflectionId/answers`            Save answers
+  POST     `/self-reflections/:reflectionId/analyze`            Generate report
+  POST     `/self-reflections/:reflectionId/reanalyze`          New report version
+  GET      `/self-reflections/:reflectionId/report`             Current report
 
 ### Patterns and timeline
 

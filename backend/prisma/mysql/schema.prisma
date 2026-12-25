@@ -19,6 +19,7 @@ model User {
   personProfiles PersonProfile[]
   interactions   Interaction[]
   behaviorPatterns BehaviorPattern[]
+  selfReflections SelfReflection[]
 
   @@map("users")
 }
@@ -179,4 +180,72 @@ model PatternOccurrence {
   @@unique([behaviorPatternId, behaviorObservationId])
   @@index([behaviorObservationId])
   @@map("pattern_occurrences")
+}
+
+model SelfReflection {
+  id                String   @id @default(uuid()) @db.VarChar(36)
+  userId            String   @map("user_id") @db.VarChar(36)
+  occurredAt        DateTime @map("occurred_at") @db.DateTime(3)
+  mood              String?  @db.VarChar(20)
+  energy            String?  @db.VarChar(20)
+  context           String?  @db.Text
+  whatHappened      String   @map("what_happened") @db.Text
+  howIFelt          String?  @map("how_i_felt") @db.Text
+  detailedNarrative String?  @map("detailed_narrative") @db.Text
+  interpretation    String?  @db.Text
+  status            String   @default("draft") @db.VarChar(20)
+  createdAt         DateTime @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt         DateTime @updatedAt @map("updated_at") @db.DateTime(3)
+
+  user      User                      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  questions SelfReflectionQuestion[]
+  reports   SelfReflectionReport[]
+
+  @@index([userId, occurredAt])
+  @@map("self_reflections")
+}
+
+model SelfReflectionQuestion {
+  id               String   @id @default(uuid()) @db.VarChar(36)
+  selfReflectionId String   @map("self_reflection_id") @db.VarChar(36)
+  questionText     String   @map("question_text") @db.Text
+  questionType     String   @map("question_type") @db.VarChar(20)
+  optionsJson      Json?    @map("options_json")
+  displayOrder     Int      @map("display_order")
+  createdAt        DateTime @default(now()) @map("created_at") @db.DateTime(3)
+
+  selfReflection SelfReflection                @relation(fields: [selfReflectionId], references: [id], onDelete: Cascade)
+  answer         SelfReflectionQuestionAnswer?
+
+  @@index([selfReflectionId, displayOrder])
+  @@map("self_reflection_questions")
+}
+
+model SelfReflectionQuestionAnswer {
+  id         String   @id @default(uuid()) @db.VarChar(36)
+  questionId String   @unique @map("question_id") @db.VarChar(36)
+  answerText String   @map("answer_text") @db.Text
+  answeredAt DateTime @default(now()) @map("answered_at") @db.DateTime(3)
+
+  question SelfReflectionQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@map("self_reflection_answers")
+}
+
+model SelfReflectionReport {
+  id               String   @id @default(uuid()) @db.VarChar(36)
+  selfReflectionId String   @map("self_reflection_id") @db.VarChar(36)
+  reportVersion    Int      @map("report_version")
+  modelProvider    String   @map("model_provider") @db.VarChar(60)
+  modelName        String   @map("model_name") @db.VarChar(120)
+  promptVersion    String   @map("prompt_version") @db.VarChar(40)
+  reportJson       Json     @map("report_json")
+  generatedAt      DateTime @default(now()) @map("generated_at") @db.DateTime(3)
+  isCurrent        Boolean  @default(true) @map("is_current")
+
+  selfReflection SelfReflection @relation(fields: [selfReflectionId], references: [id], onDelete: Cascade)
+
+  @@unique([selfReflectionId, reportVersion])
+  @@index([selfReflectionId, isCurrent])
+  @@map("self_reflection_reports")
 }

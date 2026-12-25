@@ -27,9 +27,14 @@ async function getOwnedInteraction(
 
 /**
  * A report is potentially outdated when the interaction text, a question
- * answer, or an observation changed after it was generated.
+ * answer, or an observation changed after it was generated, or when it was
+ * generated with an older prompt version than the current one.
  */
 function isReportStale(interaction: OwnedInteraction, report: ReportRow): boolean {
+  if (report.promptVersion !== ANALYSIS_PROMPT_VERSION) {
+    return true;
+  }
+
   const latestSourceTime = Math.max(
     interaction.updatedAt.getTime(),
     ...interaction.questions
@@ -83,7 +88,7 @@ export const analysisService = {
   async analyze(userId: string, interactionId: string) {
     const interaction = await getOwnedInteraction(userId, interactionId);
 
-    const raw = await getAiProvider().analyzeInteraction({
+    const input = {
       channel: interaction.interactionChannel,
       occurredAt: interaction.occurredAt.toISOString(),
       context: interaction.context ?? undefined,
@@ -102,9 +107,18 @@ export const analysisService = {
         polarity: observation.polarity,
         sourceType: observation.sourceType,
       })),
-    });
+    };
 
-    const parsed = analysisReportSchema.safeParse(raw);
+    let parsed = analysisReportSchema.safeParse(
+      await getAiProvider().analyzeInteraction(input),
+    );
+    // Models intermittently exceed the report's array/length limits; a fresh
+    // generation usually complies, so allow up to two more attempts.
+    for (let attempt = 0; !parsed.success && attempt < 2; attempt += 1) {
+      parsed = analysisReportSchema.safeParse(
+        await getAiProvider().analyzeInteraction(input),
+      );
+    }
     if (!parsed.success) {
       throw new AppError(
         502,

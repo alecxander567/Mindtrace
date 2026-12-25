@@ -157,6 +157,26 @@ describe("Interaction analysis", () => {
     expect((report.body as ReportDetailResponse).data.isStale).toBe(true);
   });
 
+  it("marks a report stale when it was generated with an older prompt version", async () => {
+    const { user, interaction } = await setup();
+
+    await api
+      .post(`/api/v1/interactions/${interaction.id}/analyze`)
+      .set("Authorization", bearer(user))
+      .expect(200);
+
+    await prisma.analysisReport.updateMany({
+      where: { interactionId: interaction.id },
+      data: { promptVersion: "analysis-v0" },
+    });
+
+    const report = await api
+      .get(`/api/v1/interactions/${interaction.id}/report`)
+      .set("Authorization", bearer(user))
+      .expect(200);
+    expect((report.body as ReportDetailResponse).data.isStale).toBe(true);
+  });
+
   it("marks a report stale after an observation changes", async () => {
     const { user, interaction } = await setup();
 

@@ -18,8 +18,17 @@ export type PeopleStackParamList = {
   Patterns: { personId: string };
 };
 
+export type SelfReflectionStackParamList = {
+  SelfReflectionList: undefined;
+  SelfReflectionForm: { reflectionId?: string };
+  SelfReflectionDetail: { reflectionId: string };
+  SelfReflectionQuestions: { reflectionId: string };
+  SelfReflectionReport: { reflectionId: string };
+};
+
 export type MainTabParamList = {
   People: NavigatorScreenParams<PeopleStackParamList> | undefined;
+  Self: NavigatorScreenParams<SelfReflectionStackParamList> | undefined;
   Archived: undefined;
   Settings: undefined;
 };

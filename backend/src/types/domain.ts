@@ -69,6 +69,36 @@ export const ObservationSourceType = {
 export type ObservationSourceType =
   (typeof ObservationSourceType)[keyof typeof ObservationSourceType];
 
+export const SelfReflectionStatus = {
+  Draft: "draft",
+  Pending: "pending",
+  Analyzed: "analyzed",
+} as const;
+export type SelfReflectionStatus =
+  (typeof SelfReflectionStatus)[keyof typeof SelfReflectionStatus];
+
+/** Optional structured mood recorded with a self-reflection (chips in the UI). */
+export const SelfMood = {
+  VeryLow: "very_low",
+  Low: "low",
+  Neutral: "neutral",
+  Good: "good",
+  Great: "great",
+} as const;
+export type SelfMood = (typeof SelfMood)[keyof typeof SelfMood];
+export const SELF_MOODS = Object.values(SelfMood) as [SelfMood, ...SelfMood[]];
+
+/** Optional structured energy recorded with a self-reflection. */
+export const SelfEnergy = {
+  VeryLow: "very_low",
+  Low: "low",
+  Neutral: "neutral",
+  High: "high",
+  VeryHigh: "very_high",
+} as const;
+export type SelfEnergy = (typeof SelfEnergy)[keyof typeof SelfEnergy];
+export const SELF_ENERGIES = Object.values(SelfEnergy) as [SelfEnergy, ...SelfEnergy[]];
+
 export const PatternFrequencyLabel = {
   Isolated: "isolated",
   Occasional: "occasional",

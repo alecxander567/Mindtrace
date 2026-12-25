@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { PeopleStack } from "./PeopleStack";
+import { SelfReflectionStack } from "./SelfReflectionStack";
 import { ArchivedPeopleScreen } from "../screens/ArchivedPeopleScreen";
 import { SettingsScreen } from "../screens/SettingsScreen";
 import { spacing, typography, useTheme } from "../theme";
@@ -13,8 +14,11 @@ export function MainTabs() {
   const { colors, isDark } = useTheme();
   const insets = useSafeAreaInsets();
 
-  // Keep the bar clear of the device's gesture/navigation area.
-  const bottomPadding = Math.max(insets.bottom, spacing.sm);
+  // Keep the bar clear of the device's gesture/navigation area. Standalone
+  // (edge-to-edge) builds may report only the small gesture inset - or none -
+  // where Expo Go reports the full navigation bar height, so guarantee a
+  // minimum clearance on top of the reported inset.
+  const bottomPadding = Math.max(insets.bottom, spacing.lg) + spacing.sm;
 
   return (
     <Tab.Navigator
@@ -40,6 +44,15 @@ export function MainTabs() {
         options={{
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="people-outline" color={color} size={size} />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="Self"
+        component={SelfReflectionStack}
+        options={{
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="happy-outline" color={color} size={size} />
           ),
         }}
       />

@@ -13,6 +13,9 @@ import { personPatternRouter } from "./pattern.routes.js";
 import { personRouter } from "./person.routes.js";
 import { questionRouter } from "./question.routes.js";
 import { personTimelineRouter } from "./timeline.routes.js";
+import { selfReflectionRouter } from "./self-reflection.routes.js";
+import { selfReflectionQuestionRouter } from "./self-reflection-question.routes.js";
+import { selfReflectionAnalysisRouter } from "./self-reflection-analysis.routes.js";
 
 export const apiRouter = Router();
 
@@ -31,3 +34,6 @@ apiRouter.use("/interactions", interactionObservationRouter);
 apiRouter.use("/interactions", questionRouter);
 apiRouter.use("/interactions", interactionRouter);
 apiRouter.use("/observations", observationRouter);
+apiRouter.use("/self-reflections", selfReflectionAnalysisRouter);
+apiRouter.use("/self-reflections", selfReflectionQuestionRouter);
+apiRouter.use("/self-reflections", selfReflectionRouter);

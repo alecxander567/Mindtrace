@@ -34,5 +34,5 @@ export const authRateLimiter = rateLimit({
 /** Applies to expensive AI endpoints per IP/user. */
 export const aiRateLimiter = rateLimit({
   ...baseOptions,
-  limit: env.NODE_ENV === "test" ? 10_000 : 10,
+  limit: env.NODE_ENV === "test" ? 10_000 : 20,
 });

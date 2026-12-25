@@ -11,7 +11,7 @@ import {
   View,
 } from "react-native";
 import type { ScrollViewInstance, ViewInstance } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { createThemedStyles, spacing } from "../theme";
 import { ScrollIntoViewContext } from "./ScrollIntoViewContext";
 import type { ScrollFieldIntoView } from "./ScrollIntoViewContext";
@@ -22,6 +22,7 @@ interface ScreenProps extends PropsWithChildren {
 
 export function Screen({ children, scroll = false }: ScreenProps) {
   const styles = useStyles();
+  const insets = useSafeAreaInsets();
   const scrollViewRef = useRef<ScrollViewInstance>(null);
   const focusedFieldRef = useRef<ViewInstance | null>(null);
   const scrollOffsetRef = useRef(0);
@@ -119,8 +120,11 @@ export function Screen({ children, scroll = false }: ScreenProps) {
               ref={scrollViewRef}
               contentContainerStyle={[
                 styles.scrollContent,
-                // Room to scroll the last field fully above the keyboard.
-                { paddingBottom: spacing.xxl + keyboardHeight },
+                // Room to scroll the last field fully above the keyboard, plus
+                // the bottom safe-area inset: edge-to-edge production builds
+                // draw behind the system navigation/gesture bar (Expo Go does
+                // not), so the last element needs the inset to stay clear of it.
+                { paddingBottom: spacing.xxl + keyboardHeight + insets.bottom },
               ]}
               keyboardShouldPersistTaps="handled"
               scrollEventThrottle={16}

@@ -29,6 +29,10 @@ professional psychological advice or direct communication.
     labels.
 -   **Interaction Journal** --- Record personal or online interactions,
     context, observations, and reflections.
+-   **Self Reflection (v2)** --- In its own tab: record how your day
+    felt (mood/energy chips plus what happened, how you felt, and a
+    narrative), answer AI clarifying questions, and receive a report
+    about your own experience. It is a reflection aid, not a diagnosis.
 -   **Adaptive AI Questions** --- Receive relevant follow-up questions
     based on the initial account.
 -   **Detailed Narratives** --- Describe the interaction freely after

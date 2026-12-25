@@ -58,6 +58,48 @@ describe("openRouterProvider", () => {
     const body = { choices: [{ message: { content: "not json" } }] };
     vi.stubGlobal(
       "fetch",
+      vi.fn().mockImplementation(() =>
+        Promise.resolve(
+          new Response(JSON.stringify(body), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          }),
+        ),
+      ),
+    );
+
+    await expect(openRouterProvider.generateQuestions(input)).rejects.toMatchObject({
+      code: "AI_OUTPUT_INVALID",
+    });
+  });
+
+  it("retries a transient 503 and then succeeds", async () => {
+    const successBody = {
+      choices: [{ message: { content: '{"questions":[]}' } }],
+    };
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(null, { status: 503 }))
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify(successBody), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        }),
+      );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(openRouterProvider.generateQuestions(input)).resolves.toEqual({
+      questions: [],
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("parses JSON wrapped in a markdown fence", async () => {
+    const body = {
+      choices: [{ message: { content: '```json\n{"questions":[]}\n```' } }],
+    };
+    vi.stubGlobal(
+      "fetch",
       vi.fn().mockResolvedValue(
         new Response(JSON.stringify(body), {
           status: 200,
@@ -66,8 +108,8 @@ describe("openRouterProvider", () => {
       ),
     );
 
-    await expect(openRouterProvider.generateQuestions(input)).rejects.toMatchObject({
-      code: "AI_OUTPUT_INVALID",
+    await expect(openRouterProvider.generateQuestions(input)).resolves.toEqual({
+      questions: [],
     });
   });
 });

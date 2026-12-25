@@ -216,3 +216,94 @@ export const timelineEntrySchema = interactionSchema.extend({
   observations: z.array(behaviorObservationSchema),
   reports: z.array(timelineReportMetaSchema),
 });
+
+export const selfMoodSchema = z.enum(["very_low", "low", "neutral", "good", "great"]);
+
+export const selfEnergySchema = z.enum(["very_low", "low", "neutral", "high", "very_high"]);
+
+export const selfReflectionQuestionSchema = z.object({
+  id: z.string(),
+  selfReflectionId: z.string(),
+  questionText: z.string(),
+  questionType: z.enum(["choice", "free_text"]),
+  optionsJson: z.array(z.string()).nullable(),
+  displayOrder: z.number(),
+  createdAt: z.string(),
+  answer: questionAnswerSchema.nullable(),
+});
+
+export const selfReflectionSchema = z.object({
+  id: z.string(),
+  occurredAt: z.string(),
+  mood: selfMoodSchema.nullable(),
+  energy: selfEnergySchema.nullable(),
+  context: z.string().nullable(),
+  whatHappened: z.string(),
+  howIFelt: z.string().nullable(),
+  detailedNarrative: z.string().nullable(),
+  interpretation: z.string().nullable(),
+  status: z.enum(["draft", "pending", "analyzed"]),
+  createdAt: z.string(),
+  updatedAt: z.string(),
+  questions: z.array(selfReflectionQuestionSchema).optional(),
+});
+
+export const selfReflectionReportContentSchema = z.object({
+  summary: z.string(),
+  reported_feelings: z.array(
+    z.object({
+      description: z.string(),
+      valence: z.enum(["positive", "neutral", "negative", "mixed"]),
+    }),
+  ),
+  possible_explanations: z.array(
+    z.object({
+      explanation: z.string(),
+      supporting_details: z.array(z.string()),
+      limitations: z.array(z.string()),
+    }),
+  ),
+  possible_emotions: z
+    .array(
+      z.object({
+        emotion: z.string(),
+        evidence_strength: z.enum(["weak", "moderate", "strong"]),
+        evidence_for: z.array(z.string()).optional(),
+        evidence_against: z.array(z.string()).optional(),
+      }),
+    )
+    .optional(),
+  alternative_explanations: z.array(z.string()),
+  missing_context: z.array(z.string()),
+  supportive_next_steps: z.array(z.string()),
+  limitations: z.array(z.string()),
+});
+
+export const selfReflectionReportSchema = z.object({
+  id: z.string(),
+  selfReflectionId: z.string(),
+  reportVersion: z.number(),
+  modelProvider: z.string(),
+  modelName: z.string(),
+  promptVersion: z.string(),
+  generatedAt: z.string(),
+  isCurrent: z.boolean(),
+  isStale: z.boolean(),
+  content: selfReflectionReportContentSchema,
+  facts: z
+    .object({
+      occurredAt: z.string(),
+      mood: selfMoodSchema.nullable(),
+      energy: selfEnergySchema.nullable(),
+      questionCount: z.number(),
+      answeredQuestionCount: z.number(),
+      narrativeIncluded: z.boolean(),
+      feelingIncluded: z.boolean(),
+    })
+    .optional(),
+});
+
+export const analyzeSelfReflectionResultSchema = z.object({
+  report: selfReflectionReportSchema,
+  needsMoreContext: z.boolean(),
+});

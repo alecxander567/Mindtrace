@@ -11,11 +11,12 @@ building the Android APK locally are manual steps done by the project owner
 Completed and verified locally:
 
 - Neon PostgreSQL is reachable from `backend/.env`.
-- Both PostgreSQL migrations have been applied to the Neon `neondb` database:
+- The PostgreSQL migrations have been applied to the Neon `neondb` database:
   - `20261222110500_init`
   - `20261223001831_analysis_and_behavior_monitoring`
+  - `20261225103352_self_reflections` (Version 2 self-reflection journal)
 - `npm run db:status:postgres` reports that the Neon schema is up to date.
-- The full backend suite (18 files, 94 tests) passes against MySQL and
+- The full backend suite (20 files, 118 tests) passes against MySQL and
   against PostgreSQL (disposable Neon test database, dropped afterwards).
 - `npm run build:postgres` succeeds with the PostgreSQL Prisma client.
 - A production-mode local server was smoke-tested against Neon with the mock
